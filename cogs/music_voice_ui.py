@@ -18,6 +18,7 @@ gestartet und gestoppt.
 """
 
 import asyncio
+import datetime
 import time
 from dataclasses import dataclass
 
@@ -38,6 +39,12 @@ GATEWAY_ZOMBIE_SECONDS = 50
 # Bestätigung des Voice-Abmeldens: ein verwaister Client (nach neuer Gateway-
 # Sitzung) bekommt sie nie – discord.py würde sonst 30 s darauf warten.
 HEAL_DISCONNECT_TIMEOUT = 5.0
+# Edits an Nachrichten, die älter als eine Stunde sind, drosselt Discord in
+# einem eigenen, engeren Bucket (live gemessen 28.11.2026: ein Edit alle ~6 s,
+# jeder 5-s-Tick lief erst in einen 429). Trifft Karten nach langer Pause und
+# Songs über eine Stunde. Schwelle mit Puffer, Takt mit Abstand zum Limit.
+NP_OLD_CARD_SECONDS = 55 * 60
+NP_OLD_CARD_EDIT_INTERVAL = 15.0
 
 
 @dataclass
@@ -349,6 +356,16 @@ class VoiceLifecycleMixin:
 
 
 class PlaybackUiMixin:
+    _np_last_edit_at = 0.0   # monotonic-Zeitstempel des letzten Balken-Edits (Drossel für alte Karten)
+
+    @staticmethod
+    def _np_card_is_old(msg) -> bool:
+        """True, wenn Discord Edits an dieser Nachricht schon eng drosselt (älter als ~1 h)."""
+        created = getattr(msg, "created_at", None)
+        if not isinstance(created, datetime.datetime):
+            return False
+        return (discord.utils.utcnow() - created).total_seconds() >= NP_OLD_CARD_SECONDS
+
     def _elapsed_seconds(self):
         """Abgespielte Sekunden des aktuellen Songs, Pausen herausgerechnet."""
         if self.track_start_time is None:
@@ -461,8 +478,14 @@ class PlaybackUiMixin:
         state_changed = view.sync_state(up_next=self._up_next_title())
         if bar == self._np_last_desc and not state_changed:   # nichts Neues → kein API-Call
             return
+        # Alte Karte (lange Pause, Song über 1 h): nur den Balken seltener
+        # nachziehen, sonst 429 bei jedem Tick. Zustandswechsel gehen sofort durch.
+        if (not state_changed and self._np_card_is_old(msg)
+                and time.monotonic() - self._np_last_edit_at < NP_OLD_CARD_EDIT_INTERVAL):
+            return
         view.set_body(bar)
         try:
+            self._np_last_edit_at = time.monotonic()   # vor dem await: auch ein hängender Edit zählt
             await msg.edit(view=view)        # dieselbe View → Buttons bleiben lebendig
             self._np_last_desc = bar
         except discord.RateLimited:
