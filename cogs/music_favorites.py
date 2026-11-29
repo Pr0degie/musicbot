@@ -18,6 +18,7 @@ from utils.i18n import t
 from utils.logger import logger
 from utils.paths import DATA_DIR
 from utils.tasks import spawn
+from utils.text import clean_title
 
 FAVORITES_FILE = DATA_DIR / "favorites.json"
 # So viele Einträge zeigt !favs; mehr passen nicht sinnvoll in eine Nachricht.
@@ -38,7 +39,7 @@ def load_favorites(path=FAVORITES_FILE) -> list:
     if not _is_valid_playlist(data):
         logger.warning(f"[Favoriten] {path} hat ein unerwartetes Format – starte mit leerer Liste.")
         return []
-    return [(url, title) for url, title in data]
+    return [(url, clean_title(title)) for url, title in data]   # alte Einträge tragen noch Roh-Titel
 
 
 class FavoritesMixin:

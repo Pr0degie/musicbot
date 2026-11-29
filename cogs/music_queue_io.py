@@ -17,6 +17,7 @@ from utils.files import atomic_write_text
 from utils.i18n import t
 from utils.logger import logger
 from utils.paths import DATA_DIR
+from utils.text import clean_title
 
 PLAYLISTS_DIR = DATA_DIR / "playlists"
 PLAYLISTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -102,7 +103,7 @@ class QueuePersistenceMixin:
             await ctx.send(t("error.playlist_too_large", name=safe_name, limit=self.HARD_PLAYLIST_LIMIT))
             return
         for url, title in tracks:
-            self.queue.append((url, title))
+            self.queue.append((url, clean_title(title)))   # alte Dateien tragen noch Roh-Titel
         await ctx.send(t("status.queue_loaded", name=safe_name, count=len(tracks)))
         if not self.is_playing:
             if self.queue:

@@ -8,6 +8,7 @@ sequenziell unter _download_lock(), weil yt_dlp nicht thread-safe ist.
 import asyncio
 
 from utils.logger import logger
+from utils.text import clean_title
 from utils.autoplay import choose_autoplay_candidate, entry_url, select_autoplay_candidates, yt_video_id
 from cogs.downloader_progressive import streams_only
 
@@ -193,7 +194,7 @@ class PrefetchMixin:
             return None
 
         chosen = choose_autoplay_candidate(candidates)
-        return entry_url(chosen), chosen.get("title", "Unbekannt")
+        return entry_url(chosen), clean_title(chosen.get("title", "Unbekannt"))
 
     async def _download_autoplay(self, url: str, title: str):
         """Der eigentliche Autoplay-Download (eigener Task, siehe

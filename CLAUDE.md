@@ -41,6 +41,8 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
   Instanzen nur über `_build_ydl()` (setzt den schnellen Client `visionos`) → [ADR 0013](docs/adr/0013-schneller-youtube-client-visionos.md).
 - Laufzeitdaten nur unter `utils/paths.DATA_DIR`/`LOG_DIR` (`data/`, `logs/`), relativ zum Arbeitsverzeichnis, nie zu
   `__file__` (`tools/multi_bots.py` trennt Instanzen über das cwd); `radio_stations.json` bleibt im Root → [ADR 0014](docs/adr/0014-laufzeitdaten-data-und-logs.md).
+- yt_dlp-Titel (`info`/`entry["title"]`) nur durch `utils/text.clean_title()` in Queue/Meldungen – Titel werden per `==`
+  verglichen (Alternativ-Buttons, Duplikat-Warnung), ein Roh-Titel daneben bricht das (`tests/test_clean_title.py`).
 - Zieldatei eines Tracks nur über `dl._target_path(info)`, nie direkt `prepare_filename` (im mp3-Modus heißt die Datei `<name>.mp3`).
 
 ## Landkarte

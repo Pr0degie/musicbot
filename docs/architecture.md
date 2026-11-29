@@ -112,7 +112,11 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   gegen `.env.example`, Startzeile `[Config]` in `setup_hook`.
 - **`utils/checks.py`** (`require_same_voice`/`require_admin`), **`utils/url_check.py`** (`check_url`) →
   [security.md](architecture/security.md); **`utils/files.py`** (`safe_unlink`, `drain_pending_deletes`, `atomic_write_text`), **`utils/tasks.py`** (`spawn` – Hintergrund-Tasks mit gehaltener Referenz und Fehler-Log; `run_on_loop` – Übergabe aus dem Player-Thread an den Event-Loop mit `LOOP_HANDOFF_TIMEOUT`),
-  **`utils/text.py`** (`normalize_title`/`parse_time`/`progress_bar`/`link_label` — Kartentitel als Link ohne Emojis, [ADR 0012](adr/0012-now-playing-karte-components-v2.md)), **`utils/i18n.py`** (`t()`).
+  **`utils/text.py`** (`normalize_title`/`parse_time`/`progress_bar`/`link_label` — Kartentitel als Link ohne Emojis, [ADR 0012](adr/0012-now-playing-karte-components-v2.md);
+  `clean_title` — entfernt YouTube-Beiwerk wie „(Official Video)“, „[HD]“, „| Official“ aus dem Titel, lässt Live/Remix/feat. stehen. Angewendet an jedem
+  Eintrittspunkt eines yt_dlp-Titels (`!p`/`!next`/`!now`, Suche samt Alternativen, Autoplay, `_Resolution.result()`, `!loadq`, Favoriten-Laden) –
+  Queue, `current_track`, Karte, Favoriten und Statistik sehen nur den bereinigten Titel; Logs, Metadaten-Cache und Dateinamen behalten den Roh-Titel),
+  **`utils/i18n.py`** (`t()`).
 - **`utils/ffmpeg.py`** — zustandslos: `ffmpeg_header_opts`/`stderr_tail`/`classify_ffmpeg_error`/`stream_wait_seconds`
   (Wartezeit bis `available_at` einer YouTube-Stream-URL, sonst 403); `music.py`
   spiegelt sie (plus `utils/text.progress_bar`) als Klassen-Aliase `_ffmpeg_header_opts`/`_stderr_tail`/

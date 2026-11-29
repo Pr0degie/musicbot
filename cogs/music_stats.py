@@ -13,6 +13,7 @@ import discord
 from discord.ext import commands
 
 from utils.i18n import t
+from utils.text import clean_title
 from cogs.downloader_ydl import DOWNLOAD_DIR
 
 
@@ -32,7 +33,8 @@ class StatsMixin:
             prefix = medals[i] if i < 3 else f"`{i + 1}.`"
             # Titel sind Fremddaten: *, _, ||, ` oder [Text](url) würden sonst
             # die Fettschrift sprengen bzw. Spoiler und Links erzeugen.
-            title = discord.utils.escape_markdown(entry["title"])
+            # clean_title: alte Zähler tragen noch Roh-Titel ("(Official Video)").
+            title = discord.utils.escape_markdown(clean_title(entry["title"]))
             lines.append(f"{prefix} **{title}** — {entry['count']}x")
         embed.description = "\n".join(lines)
         await ctx.send(embed=embed)

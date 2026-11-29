@@ -11,6 +11,7 @@ from utils.logger import logger
 from utils.tasks import spawn
 from utils.voice import stop_playback
 from utils.i18n import t
+from utils.text import clean_title
 from views.music_controls import SearchAutoplayView
 
 # Sentinel für _extract_info_or_report: unterscheidet "Fehler wurde bereits
@@ -156,7 +157,7 @@ class EnqueueMixin:
 
         first = entries[0]
         url = first.get("webpage_url") or first.get("url")
-        title = first.get("title", t("misc.unknown_title"))
+        title = clean_title(first.get("title", t("misc.unknown_title")))
         self._warm_or_prime(url, title)
         self._insert_hit(url, title, insert, log_tag)
         await self._announce_hit(
@@ -203,7 +204,7 @@ class EnqueueMixin:
             )
             letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             alt_lines = "\n".join(
-                t("misc.option_line", letter=letters[i], title=e.get("title", t("misc.unknown_title")))
+                t("misc.option_line", letter=letters[i], title=clean_title(e.get("title", t("misc.unknown_title"))))
                 for i, e in enumerate(alternatives)
             )
             msg = await ctx.send(
@@ -237,5 +238,5 @@ class EnqueueMixin:
             return None
 
         url = info.get("webpage_url") or eingabe
-        title = info.get("title", t("misc.unknown_title"))
+        title = clean_title(info.get("title", t("misc.unknown_title")))
         return (url, title)

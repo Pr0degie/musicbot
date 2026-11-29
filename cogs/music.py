@@ -21,7 +21,7 @@ from utils.paths import DATA_DIR
 from utils.url_check import enforce_url_policy
 from utils.checks import require_same_voice, require_admin
 from utils.ffmpeg import ffmpeg_header_opts, stderr_tail, classify_ffmpeg_error
-from utils.text import parse_time, progress_bar
+from utils.text import clean_title, parse_time, progress_bar
 from discord.ext import commands, tasks
 from cogs.downloader import Downloader
 from utils.autoplay import choose_autoplay_candidate, entry_url, select_autoplay_candidates, yt_video_id
@@ -393,7 +393,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
 
             chosen = choose_autoplay_candidate(candidates)
             url = entry_url(chosen)
-            title = chosen.get("title", t("misc.unknown"))
+            title = clean_title(chosen.get("title", t("misc.unknown")))
 
             self.queue.appendleft((url, title))
             self._autoplay_queued_url = url
@@ -490,7 +490,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
                 # webpage_url ist immer die echte YouTube-URL.
                 # url kann bei Suchergebnissen eine direkte Stream-URL sein → zuletzt prüfen.
                 url = entry.get("webpage_url") or entry.get("url")
-                title = entry.get("title", t("misc.unknown_title"))
+                title = clean_title(entry.get("title", t("misc.unknown_title")))
                 if url:
                     self.queue.append((url, title))
                     added_count += 1
@@ -499,7 +499,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             # Ohne webpage_url (z. B. direkte Datei-/Stream-URL) zählt die Eingabe –
             # wie in _fetch_single_track_info für !next/!now.
             url = info.get("webpage_url") or eingabe
-            title = info.get("title", t("misc.unknown_title"))
+            title = clean_title(info.get("title", t("misc.unknown_title")))
             # Warnen wenn der Titel schon in der Queue ist – könnte ein Versehen sein
             dup_pos = next((i + 1 for i, (_, qt) in enumerate(self.queue) if qt == title), None)
             if dup_pos:

@@ -8,7 +8,7 @@ from utils.tasks import spawn
 from utils.voice import stop_playback
 from utils.checks import same_voice_allowed
 from utils.i18n import t
-from utils.text import link_label
+from utils.text import clean_title, link_label
 
 # Prozessweiter Marker in jeder Button-custom_id: unterscheidet Buttons dieses
 # Bot-Laufs von denen früherer Läufe. Nach einem Neustart tragen alte
@@ -449,7 +449,8 @@ class SearchAutoplayView(View):
         self.music_cog = music_cog
         self.ctx = ctx
         self.message = None
-        self.base_content = base_content or t("status.playing", title=added_entry.get("title", t("misc.unknown_title")))
+        self.base_content = base_content or t(
+            "status.playing", title=clean_title(added_entry.get("title", t("misc.unknown_title"))))
 
         letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         for i, entry in enumerate(alternatives):
@@ -460,8 +461,10 @@ class SearchAutoplayView(View):
     def _make_callback(self, entry):
         async def callback(interaction: discord.Interaction):
             url = entry.get("webpage_url") or entry.get("url")
-            title = entry.get("title", t("misc.unknown_title"))
-            added_title = self.added_entry.get("title", "")
+            # Bereinigt wie beim Einreihen – sonst griffe der Titelvergleich
+            # mit current_track/Queue unten ins Leere.
+            title = clean_title(entry.get("title", t("misc.unknown_title")))
+            added_title = clean_title(self.added_entry.get("title", ""))
 
             if self.music_cog.current_track and self.music_cog.current_track[1] == added_title:
                 # Song läuft gerade → Alternative vorne einreihen und aktuellen überspringen

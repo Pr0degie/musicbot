@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from utils.logger import logger
+from utils.text import clean_title
 # Konstanten leben beim progressiven Download; hier re-exportiert für
 # bestehende Importe (music.py, Tests).
 from cogs.downloader_progressive import (  # noqa: F401
@@ -49,7 +50,9 @@ class _Resolution:
 
     def result(self, source):
         """Rückgabe-Tupel von resolve_track; source ist Datei oder Stream-URL."""
-        return self.info, source, self.title, self.duration
+        # Titel bereinigt ("(Official Video)" & Co. weg) – er wird zu
+        # current_track; Logs und Registry behalten den Roh-Titel (self.title).
+        return self.info, source, clean_title(self.title), self.duration
 
 
 class Downloader(PrefetchMixin, DownloadsCleanupMixin, MetadataCacheMixin, YdlMixin,

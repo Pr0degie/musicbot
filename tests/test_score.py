@@ -15,6 +15,7 @@ import discord
 from conftest import FakeCtx, FakeDownloader, FakeVoiceClient, build_cog, cleanup_cog, make_fake_source
 from cogs.music import MusicCommands
 from cogs.music_stats import StatsMixin
+from utils.text import clean_title
 
 URL_A = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
 URL_B = "https://www.youtube.com/watch?v=bbbbbbbbbbb"
@@ -201,8 +202,9 @@ def test_score_escaped_markdown_in_titeln():
         for token in ("*", "_", "`", "~", "||"):
             assert not _unescaped(body, token), f"{token!r} unescaped in {line!r}"
         assert not re.search(r"(?<!\\)\[[^\]]*\]\(", body), f"Masked Link in {line!r}"
-        # Der sichtbare Titel bleibt derselbe.
-        assert body.replace("\\", "") == title
+        # Der sichtbare Titel bleibt derselbe – bis auf Beiwerk wie
+        # "(Official Video)", das clean_title aus alten Zählern entfernt.
+        assert body.replace("\\", "") == clean_title(title)
 
     # Harmlose Titel bleiben unverändert lesbar.
     assert lines[4] == "`5.` **CHiTO - SPRITE N SODA [Snipessoundboothcontest]** — 16x"

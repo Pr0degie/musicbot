@@ -34,6 +34,68 @@ def normalize_title(title: str) -> str:
     return " ".join(sorted(words))
 
 
+# --- Anzeige-Titel: Beiwerk wie "(Official Video)" entfernen -----------------
+# Starke Wörter machen einen Zusatz zu Beiwerk, Füllwörter dürfen nur daneben
+# stehen ("(Official Music Video)", "(with Lyrics)"). Varianten-Schlagwörter
+# (Live, Remix, Cover, …) stehen bewusst in keiner Menge – sie gehören zum Titel.
+_OFFICIAL_PRE = frozenset({"official", "offizielles", "offizielle", "offizieller"})
+# Nachgestellt: "Video Oficial", "Clip Officiel", "Video Ufficiale".
+_OFFICIAL_POST = frozenset({"oficial", "officiel", "officielle", "ufficiale"})
+_OFFICIAL = _OFFICIAL_PRE | _OFFICIAL_POST
+_NOISE_STRONG = _OFFICIAL | frozenset({
+    "video", "vídeo", "videoclip", "musikvideo", "audio", "lyric", "lyrics", "letra",
+    "visualizer", "visualiser", "mv", "hd", "hq", "uhd", "4k", "8k", "1080p", "720p",
+})
+_NOISE_FILLER = frozenset({"the", "with", "and", "con", "music", "musik", "clip", "full", "high", "quality"})
+_NOISE = _NOISE_STRONG | _NOISE_FILLER
+_WORD_RE = re.compile(r"[^\W_]+")
+_NOISE_BRACKET_RE = re.compile(r"[\(\[【]([^\(\)\[\]【】]*)[\)\]】]")
+_PIPE_SPLIT_RE = re.compile(r"\s+\|\s+")
+_TRAILING_SEP_RE = re.compile(r"[\s\-–—|:·•]+$")
+
+
+def _is_noise(text: str) -> bool:
+    """True, wenn der Text nur aus Beiwerk-Wörtern besteht (mindestens ein starkes)."""
+    words = _WORD_RE.findall(text.lower().replace("m/v", "mv"))
+    return bool(words) and all(w in _NOISE for w in words) and any(w in _NOISE_STRONG for w in words)
+
+
+def clean_title(title: str) -> str:
+    """Titel ohne YouTube-Beiwerk – für alles, was der Bot anzeigt und speichert.
+
+    Entfernt werden
+    - Klammern, die nur Beiwerk enthalten: "(Official Video)", "[Official Music
+      Video]", "(Lyrics)", "(Audio)", "[HD]", "(Video Oficial)", "【MV】";
+    - reine Beiwerk-Segmente hinter " | ": "Song | Official", "Song | Lyrics";
+    - ein Beiwerk-Schwanz ohne Klammern, sofern "official" darin steht:
+      "Artist - Song Official Video", "Artist - Song - Official Audio".
+    Alles andere bleibt: "(Live)", "(Remix)", "(feat. X)", "(Remastered 2009)"
+    und gemischte Klammern wie "(Official Live Video)". Ohne Klammer reicht ein
+    einzelnes Wort nie – Songs heißen auch "Audio" oder "Official".
+    Idempotent; bliebe nichts übrig, kommt der Titel unverändert zurück."""
+    if not title:
+        return title
+    t = _NOISE_BRACKET_RE.sub(lambda m: "" if _is_noise(m.group(1)) else m.group(0), title)
+    first, *rest = _PIPE_SPLIT_RE.split(t)
+    t = " | ".join([first] + [seg for seg in rest if not _is_noise(seg)])
+
+    # Schwanz ohne Klammern: Lauf von Beiwerk-Wörtern am Ende, geschnitten wird
+    # ab dem ersten "official" (bzw. ab dem Wort davor bei "Video Oficial").
+    words = list(_WORD_RE.finditer(t))
+    start = len(words)
+    while start > 0 and words[start - 1].group().lower() in _NOISE:
+        start -= 1
+    cut = next((i for i in range(start, len(words)) if words[i].group().lower() in _OFFICIAL), None)
+    if cut is not None:
+        if words[cut].group().lower() in _OFFICIAL_POST and cut > start:
+            cut -= 1
+        if len(words) - cut >= 2 and cut > 0:
+            t = t[:words[cut].start()]
+
+    t = _TRAILING_SEP_RE.sub("", " ".join(t.split()))
+    return t or title.strip()
+
+
 def has_variant_keyword(title: str) -> bool:
     """True, wenn der Roh-Titel ein Varianten-Schlagwort enthält
     (Cover/Live/Remix/Sped-up/Nightcore/…) – auch in Klammern."""
