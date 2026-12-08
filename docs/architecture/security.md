@@ -9,7 +9,8 @@ in Tests) → [ADR 0004](../adr/0004-security-flags-default-altverhalten.md). Di
 
 - **`URL_VALIDATION`** = `off` | `warn` (Default) | `block` — SSRF-Schutz (`utils/url_check.py`) für `!radio
   <url>` und `!next url||titel`. Nur http/https; Hostname darf nach DNS-Resolve nicht auf
-  private/loopback/link-local IPs zeigen. `warn` spielt wie bisher + Warnung in Log/Channel; `block` lehnt mit
+  nicht öffentliche IPs zeigen (privat, loopback, link-local, Carrier-Grade-NAT 100.64.0.0/10 – dort liegen
+  Tailscale-Adressen –, Multicast, reserviert; `_is_internal`). `warn` spielt wie bisher + Warnung in Log/Channel; `block` lehnt mit
   i18n-Meldung ab. Nicht auflösbare Hosts gelten als ok (Stream scheitert ohnehin). `!radio` persistiert neue
   Sender erst **nach** erfolgreichem Stream-Start (`_play_radio_stream` → `bool`).
 - **`REQUIRE_SAME_VOICE`** = `false` (Default) | `true` — Wiedergabe-steuernde Commands (`!s`, `!stop`,

@@ -21,7 +21,7 @@ def check_url(url: str):
     """Prüft eine URL auf SSRF-Risiken. Gibt (ok, grund) zurück.
 
     grund: None (ok), "scheme" (kein http/https bzw. kein Hostname) oder
-    "private" (Hostname löst auf eine private/loopback/link-local IP auf).
+    "private" (Hostname löst auf eine nicht öffentliche IP auf, siehe _is_internal).
     Nicht auflösbare Hostnamen gelten als ok – der Stream-Start scheitert
     dann ohnehin von selbst.
     """
@@ -41,9 +41,24 @@ def check_url(url: str):
             ip = ipaddress.ip_address(info[4][0])
         except ValueError:
             continue
-        if ip.is_private or ip.is_loopback or ip.is_link_local:
+        if _is_internal(ip):
             return False, "private"
     return True, None
+
+
+def _is_internal(ip) -> bool:
+    """True für alles, was keine öffentliche Adresse ist.
+
+    Neben privat/loopback/link-local auch Carrier-Grade-NAT (100.64.0.0/10 –
+    in diesem Bereich liegen Tailscale-Adressen, is_private ist dort False),
+    Multicast, reservierte und die unspezifizierte Adresse. IPv4-mapped IPv6
+    (::ffff:127.0.0.1) wird als die eingebettete IPv4-Adresse bewertet – das
+    tut ipaddress erst ab Python 3.13 von selbst."""
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        ip = mapped
+    return (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast
+            or ip.is_reserved or ip.is_unspecified or not ip.is_global)
 
 
 async def enforce_url_policy(ctx, url: str) -> bool:

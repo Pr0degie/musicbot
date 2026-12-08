@@ -60,6 +60,43 @@ def test_check_url_rejects_private_ipv4(monkeypatch, ip):
     assert check_url(f"http://{ip}/stream") == (False, "private")
 
 
+@pytest.mark.parametrize("ip", [
+    "100.64.0.1",          # Carrier-Grade-NAT (RFC 6598)
+    "100.101.102.103",     # … in diesem Bereich liegen Tailscale-Adressen
+    "0.0.0.0",             # unspezifiziert (landet unter Linux auf localhost)
+    "224.0.0.251",         # Multicast
+    "240.0.0.1",           # reserviert
+    "255.255.255.255",     # Broadcast
+    "::ffff:127.0.0.1",    # IPv4-mapped loopback
+    "::ffff:192.168.1.10",  # IPv4-mapped privat
+    "::ffff:100.64.0.1",   # IPv4-mapped CGNAT
+    "fc00::1",             # IPv6 unique local
+    "fe80::1",             # IPv6 link-local
+    "ff02::1",             # IPv6 Multicast
+    "::",                  # IPv6 unspezifiziert
+])
+def test_check_url_rejects_other_non_public_addresses(monkeypatch, ip):
+    """Früher nur privat/loopback/link-local: eine Tailscale-Adresse
+    (100.64.0.0/10) galt als öffentlich."""
+    monkeypatch.setattr(url_check.socket, "getaddrinfo", fake_resolver({"intern.example": [ip]}))
+    assert check_url("http://intern.example/stream") == (False, "private")
+
+
+@pytest.mark.parametrize("ip", ["93.184.216.34", "8.8.8.8", "2606:4700::1111", "::ffff:8.8.8.8"])
+def test_check_url_accepts_public_addresses(monkeypatch, ip):
+    monkeypatch.setattr(url_check.socket, "getaddrinfo", fake_resolver({"radio.example": [ip]}))
+    assert check_url("https://radio.example/stream") == (True, None)
+
+
+def test_check_url_rejects_when_any_address_is_internal(monkeypatch):
+    """Ein Hostname mit öffentlicher UND interner Adresse ist nicht ok."""
+    monkeypatch.setattr(
+        url_check.socket, "getaddrinfo",
+        fake_resolver({"gemischt.example": ["93.184.216.34", "100.64.0.1"]}),
+    )
+    assert check_url("https://gemischt.example/stream") == (False, "private")
+
+
 def test_check_url_rejects_hostname_resolving_to_loopback(monkeypatch):
     monkeypatch.setattr(
         url_check.socket, "getaddrinfo",
