@@ -14,6 +14,12 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] Kein 🔗-Button mehr; Kartentitel bleibt ein Link. Nicht-YouTube mit kleinem Vorschaubild: Bild bleibt rechts neben den Details, ⭐ in eigener Reihe über den Steuer-Buttons; Radio-Karte ohne ⭐
 - [ ] ❌ klicken → Queue leer, Wiedergabe stoppt, „geleert"-Meldung im Channel (wie `!clear`)
 - [ ] `REQUIRE_SAME_VOICE=true`: jeder Button der Karte (Zurück, Pause, Skip, Autoplay, Loop, ❌, ⭐) sowie `!x`/`!resume`/`!loop`/`!replay` von außerhalb des Voice-Channels → nur Absage, nichts ändert sich; Owner kommt immer durch
+- [ ] `REQUIRE_SAME_VOICE=true`, zweiter Account in einem **anderen** Voice-Channel, Musik läuft: `!radio 1`, `!l` und `!j` → nur Absage, Musik läuft weiter, Bot bleibt; Klick auf einen Alternativ-Button nach `!p <Suche>` → Absage nur für den Klickenden sichtbar, Song läuft weiter
+- [ ] `REQUIRE_SAME_VOICE=true`, Radio läuft: `!p <Suche>` / `!next <Suche>` von außerhalb → Absage, Sender läuft weiter; läuft ein Song statt Radio, reihen beide von außerhalb weiterhin ein
+- [ ] `REQUIRE_SAME_VOICE=true`: dieselben Befehle aus dem Channel des Bots und vom Owner von überall → funktionieren; `!radio` (Liste) von außerhalb → Liste erscheint
+- [ ] `REQUIRE_SAME_VOICE=true`: alle verlassen den Channel des Bots → `!j` aus einem anderen Channel holt ihn herüber; Bot in keinem Channel → `!j` und `!radio 1` holen ihn wie gewohnt
+- [ ] `REQUIRE_SAME_VOICE=true` + `!listen on`: „yo bot, hau ab“ bzw. „yo bot, komm mal rein“ aus dem Channel des Bots funktionieren (auch über den DM-Bot); `/speak` der DM-Bridge spielt unverändert
+- [ ] `REQUIRE_SAME_VOICE=false` (Default): `!radio`, `!j`, `!l` und die Alternativ-Buttons funktionieren von überall wie bisher
 - [ ] Auch nach Queue-Ende + neuem `!p` und nach `!radio` (Übernahme von Musik) bleibt keine alte Karte mit Buttons stehen
 - [ ] `!clear` und ❌ (auch bei Radio und bei pausiertem Song): Karte wird **sofort** zur Textzeile `🎶 Titel`
 - [ ] Queue-Ende (Autoplay aus): Karte bleibt samt Buttons stehen, Balken auf 100 %; nächster `!p` → alte Karte wird Textzeile

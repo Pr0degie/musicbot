@@ -224,6 +224,13 @@ straight back and resumes the song where it was; `!j` from another channel and `
 owner-only. To tell your own moves apart it needs the **View Audit Log** permission;
 without it, it always goes back and you use `!j` / `!l` instead.
 
+**Same voice channel** (`REQUIRE_SAME_VOICE=true`, off by default): everything that controls
+playback only works for members sitting in the bot's voice channel – the control commands,
+every button, starting a station with `!radio`, and `!l`. `!j` cannot pull the bot away from
+people who are listening (it can if the bot sits alone or is not connected). Queueing with
+`!p` / `!next` stays open to everyone, except while a radio station is playing, because they
+would end it. The bot owner is never restricted.
+
 ## 7. Logs & Troubleshooting
 
 - `logs/bot.log` always contains the full diagnostics, regardless of `LOG_MODE`/`!debug`.

@@ -229,6 +229,13 @@ trennt ihn, kommt er sofort zurück und spielt an der Stelle weiter; `!j` aus ei
 Channel und `!l` sind dann Owner-only. Damit er dein eigenes Verschieben erkennt, braucht er
 das Recht **Audit-Log anzeigen**; ohne geht er immer zurück und du nutzt `!j` bzw. `!l`.
 
+**Selber Voice-Channel** (`REQUIRE_SAME_VOICE=true`, standardmäßig aus): Alles, was die
+Wiedergabe steuert, geht nur für Mitglieder, die im Voice-Channel des Bots sitzen – die
+Steuerbefehle, jeder Button, einen Sender per `!radio` starten und `!l`. `!j` holt den Bot
+nicht von Leuten weg, die ihm zuhören (wohl aber, wenn er allein sitzt oder gar nicht
+verbunden ist). Einreihen mit `!p` / `!next` bleibt für alle offen, außer während ein
+Radiosender läuft, denn dann würden sie ihn beenden. Der Bot-Owner ist nie eingeschränkt.
+
 ## 7. Logs & Fehlersuche
 
 - `logs/bot.log` enthält immer die volle Diagnose, unabhängig von `LOG_MODE`/`!debug`.
