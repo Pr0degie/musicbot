@@ -154,6 +154,7 @@ def test_ohne_own_listen_flag_wird_nie_selbst_gestartet(cog_mit_protokoll, monke
 def test_segment_laeuft_durch_stt_und_parser_bis_zum_befehl(monkeypatch):
     """Die ganze Kette ohne GPU und ohne voice_recv: die Transkription wird an
     ihrer Modulgrenze ersetzt."""
+    pytest.importorskip("numpy")  # optionales Voice-Paket (requirements-voice.txt), wie test_pcm.py
     monkeypatch.setattr(config, "VOICE_BLOCKED_USER_IDS", frozenset())
     sprecher = FakeMember(1, "Tobi")
     cog = baue_cog([sprecher])
@@ -190,6 +191,7 @@ def test_segment_laeuft_durch_stt_und_parser_bis_zum_befehl(monkeypatch):
 
 def test_zu_leises_segment_erreicht_die_gpu_nicht(monkeypatch):
     """Rauschgate: Tastaturklicks und Lüfter sollen nichts kosten."""
+    pytest.importorskip("numpy")  # optionales Voice-Paket (requirements-voice.txt), wie test_pcm.py
     sprecher = FakeMember(1, "Tobi")
     cog = baue_cog([sprecher])
     aufrufe = []
