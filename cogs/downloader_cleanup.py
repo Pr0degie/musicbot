@@ -11,6 +11,7 @@ from pathlib import Path
 from config import DOWNLOADS_MAX_MB
 from utils.files import drain_pending_deletes, safe_unlink
 from utils.logger import logger
+from utils.text import clean_title
 from cogs.downloader_progressive import PROGRESSIVE_SIDECAR_SUFFIX
 from cogs.downloader_ydl import DOWNLOAD_DIR
 
@@ -122,9 +123,13 @@ class DownloadsCleanupMixin:
             if total <= limit:
                 break
             # Stem mit und ohne " [<id>]"-Suffix prüfen: neue Dateien tragen
-            # die Video-ID, ältere heißen noch nur "<Titel>.<ext>".
+            # die Video-ID, ältere heißen noch nur "<Titel>.<ext>". Die Datei
+            # heißt nach dem Roh-Titel, die Queue führt den bereinigten
+            # (clean_title, ohne "(Official Video)" & Co.) – also auch den
+            # bereinigten Stem vergleichen, sonst griffe die Schiene nie.
+            stem = _ID_SUFFIX.sub("", p.stem)
             if (p.resolve() in protected_paths or p.stem in protected_stems
-                    or _ID_SUFFIX.sub("", p.stem) in protected_stems):
+                    or stem in protected_stems or clean_title(stem) in protected_stems):
                 continue
             # defer=False: der Größen-Cleanup bewertet jeden Lauf frisch – eine
             # aufgeschobene Löschung könnte eine Datei treffen, die bis zum

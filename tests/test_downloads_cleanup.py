@@ -124,6 +124,24 @@ def test_queue_song_survives_via_title_stem_without_cache_entry(tmp_path, monkey
     assert not frei.exists()
 
 
+def test_queue_song_survives_via_cleaned_title_stem(tmp_path, monkeypatch):
+    """Die Datei heißt nach dem Roh-Titel ("… (Official Video) [id]"), die
+    Queue führt seit clean_title den bereinigten Titel. Ohne Cache-Eintrag
+    muss die Titel-Schiene trotzdem greifen."""
+    monkeypatch.setattr(dlmod, "DOWNLOAD_DIR", tmp_path)
+    monkeypatch.setattr(dlmod, "DOWNLOADS_MAX_MB", 1)
+    queued = make_file(tmp_path, "Artist - Song (Official Video) [aaaaaaaaaaa].webm", MB, age_seconds=900)
+    queued_old_name = make_file(tmp_path, "Band - Lied [Official Music Video].webm", MB, age_seconds=800)
+    other = make_file(tmp_path, "Anderer Song (Official Video) [bbbbbbbbbbb].webm", MB, age_seconds=100)
+    dl = make_dl()   # leerer Cache → prepare_filename-Schiene greift nicht
+    dl.protected_provider = lambda: (["https://yt/1", "https://yt/2"], ["Artist - Song", "Band - Lied"])
+
+    run_cleanup(dl)
+
+    assert queued.exists() and queued_old_name.exists(), "Queue-Songs sind tabu, auch die ältesten"
+    assert not other.exists()
+
+
 def test_last_resolved_file_is_protected(tmp_path, monkeypatch):
     """Die aktive FFmpeg-Quelle ist tabu, auch wenn current_track schon weiter ist."""
     monkeypatch.setattr(dlmod, "DOWNLOAD_DIR", tmp_path)
