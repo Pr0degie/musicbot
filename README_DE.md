@@ -11,7 +11,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 - Steuerbuttons direkt in Discord: ⏮️ ⏸️/▶️ ⏭️ 🔁 🔂 ❌ ⭐ (gemeinsame Favoriten); ⏮️ geht mehrere Songs zurück
 - Autoplay: sucht automatisch den nächsten Song wenn die Queue leer läuft
 - Equalizer-Presets: `bassboost`, `flat`, `vocalboost`, `superbass`, `punchy`, `nightcore`, `karaoke`, `8d`
-- Audioformat: `webm` (Standard, verlustfrei) oder `mp3`
+- Audioformat: `webm` (Standard – YouTubes Opus-Ton, ohne Umwandlung beim Download) oder `mp3`
 - Internet-Radio via direktem Stream
 - Queue-Verwaltung mit Speichern/Laden, Shuffle, Loop-Modus
 - Schneller Start: neue Songs laufen nach ~3 s (Wiedergabe beginnt schon während des Downloads); kurze Songs werden gecacht, lange (>20 min) gestreamt
@@ -97,6 +97,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 │   ├── music_enqueue.py       # EnqueueMixin: Such-/URL-Flow von !p, !next, !now
 │   ├── music_prefetch.py      # PrefetchMixin: stößt das Vorladen der nächsten Songs an
 │   ├── music_voice_ui.py      # Join/Leave/Idle, Watchdog, Voice-Reparatur, Fortschrittsbalken
+│   ├── music_voice_guard.py   # VoiceGuardMixin: Move-/Rauswurf-Schutz (MOVE_GUARD)
 │   ├── music_radio.py         # RadioMixin: Internet-Radio (!radio)
 │   ├── music_stats.py         # StatsMixin: !score, !stats
 │   ├── music_queue_io.py      # QueuePersistenceMixin: !saveq, !loadq, !lists
@@ -113,7 +114,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 │   ├── voice_listen.py        # Sprachsteuerung (!listen)
 │   └── voice_sink.py          # Audio-Empfang fürs eigene Zuhören (voice_recv)
 ├── views/
-│   ├── music_controls.py      # Now-Playing-Karte + Buttons (Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop, Leeren, Link)
+│   ├── music_controls.py      # Now-Playing-Karte + Buttons (Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop, Leeren, Favorit)
 │   ├── queue_view.py          # Paginierte Queue-Ansicht
 │   └── help_view.py           # Paginierte !help-Ansicht
 ├── utils/                     # logger (Konsole + logs/bot.log), paths (data/, logs/), files.safe_unlink, i18n.t, voice, text, ffmpeg, checks, …
@@ -126,7 +127,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 ├── data/                      # Laufzeitdaten, legt der Bot selbst an (nicht in git)
 │   ├── downloads/             # Audio-Cache
 │   ├── playlists/             # Gespeicherte Queues (!saveq / !loadq)
-│   └── *.json                 # last_queue, metadata_cache, play_counts
+│   └── *.json                 # last_queue, metadata_cache, play_counts, favorites
 ├── logs/                      # bot.log (aktueller Lauf) + bot.log.1 … .10 (vorherige Läufe)
 └── tests/                     # pytest-Suite
 ```

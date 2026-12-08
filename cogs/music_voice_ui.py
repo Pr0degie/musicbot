@@ -5,7 +5,7 @@ Zwei Mixins, per Mehrfachvererbung in MusicCommands eingebunden:
 - VoiceLifecycleMixin — Pflege der Voice-Verbindung: Idle-/Auto-Leave-Timer,
   der 1006-Reconnect-Watchdog und der on_voice_state_update-Listener, der bei
   leerem Channel den Auto-Leave-Timer startet.
-- PlaybackUiMixin — Now-Playing-Anzeige: der 2-Sekunden-Progress-Loop, das
+- PlaybackUiMixin — Now-Playing-Anzeige: der 5-Sekunden-Progress-Loop, das
   Finalisieren des Balkens am Songende sowie die Pause-/Resume-Buchführung.
 
 Beide greifen auf denselben Instanz-State zu, der in cogs/music.py angelegt und

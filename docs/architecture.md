@@ -92,7 +92,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   `POST /command` (nur mit `VOICE_CONTROL`, → `VoiceListen.handle_text()`), `POST /speak` in **two transport modes**: (1) JSON `{"path", "guild_id"?}` →
   path mode (shared disk, localhost); (2) body with `Content-Type: audio/wav` (or `application/octet-stream`)
   + optional `X-DM-Guild-Id` header → byte mode (WAV bytes written to a `tempfile`, auto-deleted after
-  playback). Non-loopback requests must pass the secret via HMAC (`hmac.compare_digest`). Both modes play via
+  playback). Non-loopback requests must pass the secret via HMAC (`_secret_ok` → `hmac.compare_digest`, nur wenn ein Secret gesetzt ist); kaputte Eingaben (kein JSON-Objekt, falsche Feldtypen, unbrauchbare `guild_id`) → 400. Both modes play via
   `FFmpegOpusAudio` (same pattern as `_play_radio_stream`). `!dm` shows status. Blocking-`/speak`,
   `bot.dm_speaking` und der bewusst fehlende Rück-Callback → [ADR
   0008](adr/0008-dm-bridge-blocking-speak-ohne-callback.md).

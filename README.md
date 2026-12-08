@@ -11,7 +11,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 - Control buttons directly in Discord: ⏮️ ⏸️/▶️ ⏭️ 🔁 🔂 ❌ ⭐ (shared favorites); ⏮️ goes back several songs
 - Autoplay: finds the next song automatically when queue runs out
 - Equalizer presets: `bassboost`, `flat`, `vocalboost`, `superbass`, `punchy`, `nightcore`, `karaoke`, `8d`
-- Audio format: `webm` (default, lossless) or `mp3`
+- Audio format: `webm` (default — YouTube's Opus audio, no conversion on download) or `mp3`
 - Internet radio via direct stream
 - Queue management with save/load, shuffle and loop mode
 - Fast start: new songs play after ~3 s (playback begins while downloading); short songs are cached, long songs (>20 min) are streamed
@@ -97,6 +97,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   ├── music_enqueue.py       # EnqueueMixin: search/URL flow of !p, !next, !now
 │   ├── music_prefetch.py      # PrefetchMixin: kicks prefetch of upcoming songs
 │   ├── music_voice_ui.py      # Join/leave/idle, watchdog, voice repair, progress bar
+│   ├── music_voice_guard.py   # VoiceGuardMixin: move/kick guard (MOVE_GUARD)
 │   ├── music_radio.py         # RadioMixin: internet radio (!radio)
 │   ├── music_stats.py         # StatsMixin: !score, !stats
 │   ├── music_queue_io.py      # QueuePersistenceMixin: !saveq, !loadq, !lists
@@ -113,7 +114,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   ├── voice_listen.py        # Voice control (!listen)
 │   └── voice_sink.py          # Audio receive for own listening (voice_recv)
 ├── views/
-│   ├── music_controls.py      # Now-playing card + buttons (Back, Pause/Resume, Skip, Autoplay, Loop, Clear, Link)
+│   ├── music_controls.py      # Now-playing card + buttons (Back, Pause/Resume, Skip, Autoplay, Loop, Clear, Favorite)
 │   ├── queue_view.py          # Paginated queue view
 │   └── help_view.py           # Paginated !help
 ├── utils/                     # logger (console + logs/bot.log), paths (data/, logs/), files.safe_unlink, i18n.t, voice, text, ffmpeg, checks, …
@@ -126,7 +127,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 ├── data/                      # Runtime data, created by the bot (not in git)
 │   ├── downloads/             # Audio cache
 │   ├── playlists/             # Saved queues (!saveq / !loadq)
-│   └── *.json                 # last_queue, metadata_cache, play_counts
+│   └── *.json                 # last_queue, metadata_cache, play_counts, favorites
 ├── logs/                      # bot.log (current run) + bot.log.1 … .10 (previous runs)
 └── tests/                     # pytest suite
 ```

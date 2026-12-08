@@ -7,6 +7,8 @@
 Added to survive Discord idle-drops.
 
 - `AUTO_LEAVE_SECONDS` (300 s): `on_voice_state_update()` starts this when the last human leaves → disconnect.
+  Ein laufender Timer läuft durch – weitere Voice-Events auf dem Server (Mute, andere Channels) starten ihn nicht neu;
+  ersetzt wird er nur für einen neuen Voice-Client (`_auto_leave_vc`).
 - `IDLE_LEAVE_SECONDS` (7200 s / 2 h): started in `play_next()` → `_handle_queue_empty()` whenever the queue
   empties (also with autoplay on — an autoplay track cancels it right away); if nothing plays for 2 h the bot leaves. `_cancel_idle_timer()` clears it the moment playback resumes (also on
   radio start). This is a safety net — Discord drops silent voice connections (code **1006**) after ~80 min

@@ -173,7 +173,11 @@ yt-dlp requires Node.js in PATH and `yt-dlp[default]` for YouTube signature chal
 pip install "yt-dlp[default]"
 ```
 
-`js_runtimes: {node: {}}` is already configured in all ydl instances in `update_ydl()`.
+On Windows `start.bat` runs this on every start; on Linux/macOS run it once after
+`pip install -r requirements.txt` (which installs plain `yt-dlp`) and again to update.
+
+`js_runtimes: {node: {}}` is already configured for all ydl instances (`_quiet_opts()` in
+`cogs/downloader_ydl.py`).
 
 ## 5. Start
 
