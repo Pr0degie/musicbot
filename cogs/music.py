@@ -647,17 +647,22 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
                 return
             if not await self._ensure_voice(ctx):
                 return
+            # Läuft Radio, übernimmt der Song wie bei !p/!next – sonst hielte
+            # after_radio den Stopp unten für einen Stream-Abbruch und verbände
+            # den Sender neu, statt den Song zu starten.
+            was_radio = self.is_radio
+            await self._stop_radio_for_takeover(ctx)
+            if not (1 <= n <= len(self.queue)):
+                # Die Queue hat sich während der awaits oben geändert.
+                await ctx.send(t("error.invalid_index_range", count=len(self.queue)))
+                return
             queue_list = list(self.queue)
             entry = queue_list.pop(n - 1)
             queue_list.insert(0, entry)
             self.queue = deque(queue_list)
             self._evict_autoplay_song()
             await ctx.send(t("status.playing", title=entry[1]))
-            if ctx.voice_client and (ctx.voice_client.is_playing() or ctx.voice_client.is_paused()):
-                self._stop_for_advance(ctx.voice_client)
-            elif not self.is_playing:
-                self.is_playing = True
-                await self.play_next(ctx)
+            await self._advance_to_front(ctx, was_radio)
             return
         except ValueError:
             pass  # Kein Integer → weiter mit Suche/URL
@@ -665,6 +670,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         if not await self._ensure_voice(ctx):
             return
 
+        was_radio = self.is_radio
         await self._stop_radio_for_takeover(ctx)
 
         if not eingabe.startswith("http"):
@@ -684,8 +690,18 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             self.queue.appendleft((url, title))
             await ctx.send(t("status.playing", title=title))
 
-        if ctx.voice_client and (ctx.voice_client.is_playing() or ctx.voice_client.is_paused()):
-            self._stop_for_advance(ctx.voice_client)  # after_playing-Callback startet den neuen Song
+        await self._advance_to_front(ctx, was_radio)
+
+    async def _advance_to_front(self, ctx, was_radio: bool):
+        """Schluss von !now: den vorn eingereihten Song sofort spielen.
+
+        Läuft ein Song, stoppt ihn _stop_for_advance – sein after_playing
+        startet den neuen. Ein pausierter Sender (was_radio) bleibt nach der
+        Radio-Übernahme als pausierter Player stehen; sein after_radio startet
+        nie einen Song – dann direkt play_next, das ihn selbst verwirft."""
+        vc = ctx.voice_client
+        if vc and (vc.is_playing() or (vc.is_paused() and not was_radio)):
+            self._stop_for_advance(vc)
         elif not self.is_playing:
             self.is_playing = True
             await self.play_next(ctx)
@@ -964,7 +980,10 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         if preset.lower() in self.eq_presets:
             self.equalizer = preset.lower()
             msg = t("status.eq_set", preset=preset)
-            if ctx.voice_client and (ctx.voice_client.is_playing() or ctx.voice_client.is_paused()) and self.current_track:
+            # Nicht bei Radio: der Sender läuft ohne EQ-Filter, und sein
+            # current_track (Stream-URL, Sendername) gehört nie in die Queue.
+            if (not self.is_radio and ctx.voice_client
+                    and (ctx.voice_client.is_playing() or ctx.voice_client.is_paused()) and self.current_track):
                 tr_url, tr_title, *_ = self.current_track
                 self.current_track = None  # verhindert Doppel-Insert durch loop-Branch in after_playing
                 self._restart_url = tr_url  # Neustart mit neuem EQ → kein zweiter Play-Count
