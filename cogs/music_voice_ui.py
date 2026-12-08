@@ -63,6 +63,8 @@ class VoiceLifecycleMixin:
     _voice_healing = False
     _current_seek_offset = 0
     _heal_task = None
+    # Voice-Client, für den auto_leave_task läuft (on_voice_state_update).
+    _auto_leave_vc = None
 
     async def _auto_leave(self, voice_client):
         """Verlässt den Channel nach AUTO_LEAVE_SECONDS wenn kein User mehr drin ist."""
@@ -343,9 +345,18 @@ class VoiceLifecycleMixin:
 
         humans = [m for m in voice_client.channel.members if not m.bot]
         if len(humans) == 0:
-            # Alle weg – Timer starten (alten zuerst abbrechen falls noch einer läuft)
-            if self.auto_leave_task:
+            # Alle weg – Timer starten. Ein laufender Timer läuft weiter: das
+            # Event feuert für jede Voice-Änderung auf dem Server (auch Mute
+            # oder Wechsel in fremden Channels) – ein Neustart bei jedem Event
+            # schöbe das Verlassen auf einem belebten Server endlos hinaus.
+            # Nur ein Timer für einen früheren Voice-Client (nach Neuaufbau der
+            # Verbindung) wird ersetzt – der ginge sonst ins Leere.
+            running = self.auto_leave_task is not None and not self.auto_leave_task.done()
+            if running and self._auto_leave_vc is voice_client:
+                return
+            if running:
                 self.auto_leave_task.cancel()
+            self._auto_leave_vc = voice_client
             self.auto_leave_task = asyncio.create_task(self._auto_leave(voice_client))
             logger.info("[Auto-Leave] Channel leer – starte 5-Minuten-Timer.")
         else:
