@@ -28,11 +28,40 @@ def _peer_is_loopback(request) -> bool:
     """True if the request originates from this machine (lets the secret check be skipped)."""
     peer = request.remote
     if not peer:
-        return True
+        # Absender unbekannt → nicht als lokal durchwinken. Über TCP (TCPSite)
+        # ist die Adresse immer bekannt; der Fall darf nie das Secret ersparen.
+        return False
     try:
         return ipaddress.ip_address(peer).is_loopback
     except ValueError:
         return False
+
+
+def _secret_ok(request) -> bool:
+    """Darf der Aufruf durch? Ohne gesetztes Secret und von dieser Maschine
+    immer; von außen nur mit passendem X-DM-Secret.
+
+    Verglichen werden Bytes: hmac.compare_digest wirft bei str-Argumenten mit
+    Nicht-ASCII-Zeichen TypeError – ein Secret mit Umlaut hätte jeden Aufruf
+    von außen mit HTTP 500 beantwortet."""
+    if not DM_BRIDGE_SECRET or _peer_is_loopback(request):
+        return True
+    sent = request.headers.get("X-DM-Secret", "")
+    return hmac.compare_digest(sent.encode("utf-8", "surrogateescape"), DM_BRIDGE_SECRET.encode("utf-8"))
+
+
+def _parse_guild_id(value):
+    """(ok, guild_id) – None/leer heißt „nicht angegeben", alles andere muss
+    eine Discord-ID sein. Ohne die Prüfung endete eine kaputte ID als
+    ValueError in int() und damit als HTTP 500 samt Traceback im Log."""
+    if value is None or value == "":
+        return True, None
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        return False, None
+    text = str(value).strip()
+    if not text.isdecimal():
+        return False, None
+    return True, int(text)
 
 
 def _host_is_loopback(host: str) -> bool:
@@ -54,8 +83,10 @@ class DMBridge(commands.Cog):
     und spielt sie im Voice-Channel ab. Das gesamte Empfangen/STT/LLM/TTS
     passiert im DM-Bot – hier kommt nur das Abspielen dazu.
 
-    Der Server lauscht ausschließlich auf localhost (siehe config.py); es gibt
-    keine externe Erreichbarkeit.
+    Der Server lauscht per Default nur auf localhost (DM_BRIDGE_HOST in
+    config.py). Wer ihn auf eine LAN-/Tailscale-Adresse bindet, setzt
+    DM_BRIDGE_SECRET: Aufrufe von außen brauchen dann den Header X-DM-Secret
+    (_secret_ok); /debug antwortet immer nur dieser Maschine.
     """
 
     def __init__(self, bot):
@@ -128,10 +159,8 @@ class DMBridge(commands.Cog):
         Fachliches (nicht verstanden, kein Weckwort, gesperrt) als HTTP 200 mit
         einem "status"-Feld: Der DM-Bot soll darauf nie einen Retry aufbauen.
         """
-        if DM_BRIDGE_SECRET and not _peer_is_loopback(request):
-            sent = request.headers.get("X-DM-Secret", "")
-            if not hmac.compare_digest(sent, DM_BRIDGE_SECRET):
-                return web.json_response({"error": "unauthorized"}, status=401)
+        if not _secret_ok(request):
+            return web.json_response({"error": "unauthorized"}, status=401)
 
         roh = await request.text()
         if len(roh) > _MAX_COMMAND_BYTES:
@@ -140,14 +169,24 @@ class DMBridge(commands.Cog):
             data = json.loads(roh)
         except (json.JSONDecodeError, ValueError):
             return web.json_response({"error": "invalid json"}, status=400)
+        # Gültiges JSON, aber kein Objekt ([], "text", 5) oder falsche Feldtypen:
+        # 400 statt AttributeError → HTTP 500.
+        if not isinstance(data, dict):
+            return web.json_response({"error": "invalid json"}, status=400)
 
-        text = (data.get("text") or "").strip()
+        text = data.get("text")
+        if text is not None and not isinstance(text, str):
+            return web.json_response({"error": "invalid text"}, status=400)
+        text = (text or "").strip()
         if not text:
             return web.json_response({"error": "missing text"}, status=400)
         # Ohne Sprecher-ID gäbe es kein Member – und damit kein ctx.author.voice.
         user_id = data.get("user_id")
         if not user_id:
             return web.json_response({"error": "missing user_id"}, status=400)
+        if isinstance(user_id, bool) or not isinstance(user_id, (int, str)):
+            return web.json_response({"error": "invalid user_id"}, status=400)
+        source = data.get("source")
 
         listen = self.bot.get_cog("VoiceListen")
         if listen is None or not listen.enabled:
@@ -157,7 +196,7 @@ class DMBridge(commands.Cog):
             text,
             user_id=user_id,
             guild_id=data.get("guild_id"),
-            source=data.get("source") or "bridge",
+            source=source if isinstance(source, str) and source else "bridge",
         )
         return web.json_response(ergebnis)
 
@@ -172,10 +211,8 @@ class DMBridge(commands.Cog):
         """
         # Secret nur prüfen, wenn eines gesetzt ist UND der Aufruf nicht von localhost kommt –
         # so bleibt der klassische localhost-Pfad-Modus ohne jede Konfiguration nutzbar.
-        if DM_BRIDGE_SECRET and not _peer_is_loopback(request):
-            sent = request.headers.get("X-DM-Secret", "")
-            if not hmac.compare_digest(sent, DM_BRIDGE_SECRET):
-                return web.json_response({"error": "unauthorized"}, status=401)
+        if not _secret_ok(request):
+            return web.json_response({"error": "unauthorized"}, status=401)
 
         ctype = (request.headers.get("Content-Type") or "").lower()
         if ctype.startswith("application/json"):
@@ -191,13 +228,25 @@ class DMBridge(commands.Cog):
         except Exception:
             return web.json_response({"error": "invalid json"}, status=400)
 
+        if not isinstance(data, dict):
+            return web.json_response({"error": "invalid json"}, status=400)
+
         path = data.get("path")
         if not path:
             return web.json_response({"error": "missing path"}, status=400)
-        if not Path(path).is_file():
+        if not isinstance(path, str):
+            return web.json_response({"error": "invalid path"}, status=400)
+        ok, guild_id = _parse_guild_id(data.get("guild_id"))
+        if not ok:
+            return web.json_response({"error": "invalid guild_id"}, status=400)
+        try:
+            exists = Path(path).is_file()
+        except (OSError, ValueError):   # z. B. Nullbyte im Pfad
+            exists = False
+        if not exists:
             return web.json_response({"error": "file not found", "path": path}, status=404)
 
-        vc = self._resolve_voice_client(data.get("guild_id"))
+        vc = self._resolve_voice_client(guild_id)
         if vc is None or not vc.is_connected():
             return web.json_response({"error": "not connected to voice"}, status=409)
 
@@ -218,7 +267,10 @@ class DMBridge(commands.Cog):
             return web.json_response({"error": "file too large"}, status=413)
 
         # Voice zuerst prüfen – spart das Schreiben auf Platte, wenn dieser Bot gar nicht im Voice ist.
-        vc = self._resolve_voice_client(request.headers.get("X-DM-Guild-Id"))
+        ok, guild_id = _parse_guild_id(request.headers.get("X-DM-Guild-Id"))
+        if not ok:
+            return web.json_response({"error": "invalid guild_id"}, status=400)
+        vc = self._resolve_voice_client(guild_id)
         if vc is None or not vc.is_connected():
             return web.json_response({"error": "not connected to voice"}, status=409)
 
@@ -226,8 +278,8 @@ class DMBridge(commands.Cog):
         os.close(fd)
         try:
             try:
-                with open(tmp, "wb") as fh:
-                    fh.write(body)
+                # Bis zu 25 MB – nicht im Event-Loop schreiben (ADR 0005).
+                await asyncio.to_thread(Path(tmp).write_bytes, body)
             except OSError:
                 logger.exception("[DMBridge] Konnte empfangene WAV nicht schreiben")
                 return web.json_response({"error": "write failed"}, status=500)
