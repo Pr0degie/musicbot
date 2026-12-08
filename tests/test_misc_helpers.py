@@ -265,3 +265,34 @@ def test_saveq_rejects_reserved_name_last(playlists_dir):
 
     assert list(playlists_dir.iterdir()) == []
     assert ctx.texts == [t("error.name_reserved", name="last")]
+
+
+# ---------------------------------------------------------------------------
+# !lists – gespeicherte Queues auflisten
+# ---------------------------------------------------------------------------
+
+def test_lists_ohne_gespeicherte_queues(playlists_dir):
+    ctx = FakeCtx()
+    asyncio.run(MusicCommands.lists.callback(build_cog(), ctx))
+    assert ctx.texts == [t("status.no_saved_queues")]
+
+
+def test_lists_zeigt_namen_sortiert_mit_titelanzahl(playlists_dir):
+    """Die Anzahl kommt über i18n (früher fest „Titel“, auch bei LANGUAGE=en);
+    unlesbare oder falsch geformte Dateien stehen ohne Anzahl in der Liste."""
+    (playlists_dir / "rock.json").write_text('[["u1", "A"], ["u2", "B"]]', encoding="utf-8")
+    (playlists_dir / "abend.json").write_text("[]", encoding="utf-8")
+    (playlists_dir / "kaputt.json").write_text("{kein json", encoding="utf-8")
+    (playlists_dir / "objekt.json").write_text('{"a": 1}', encoding="utf-8")
+    (playlists_dir / "notiz.txt").write_text("keine Playlist", encoding="utf-8")
+    ctx = FakeCtx()
+
+    asyncio.run(MusicCommands.lists.callback(build_cog(), ctx))
+
+    lines = "\n".join([
+        f"• **abend** ({t('misc.tracks_count', count=0)})",
+        "• **kaputt**",
+        "• **objekt**",
+        f"• **rock** ({t('misc.tracks_count', count=2)})",
+    ])
+    assert ctx.texts == [t("status.saved_queues", lines=lines)]

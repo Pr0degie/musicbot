@@ -33,6 +33,20 @@ def _write_playlist(path: Path, tracks: list) -> None:
     atomic_write_text(path, json.dumps(tracks, ensure_ascii=False, indent=2))
 
 
+def _saved_queues() -> list:
+    """(Name, Titelanzahl) aller gespeicherten Queues, nach Name sortiert;
+    Anzahl None bei unlesbarer Datei. Blockierend – via asyncio.to_thread."""
+    saved = []
+    for p in sorted(PLAYLISTS_DIR.glob("*.json")):
+        try:
+            with open(p, encoding="utf-8") as f:
+                tracks = json.load(f)
+            saved.append((p.stem, len(tracks) if isinstance(tracks, list) else None))
+        except Exception:
+            saved.append((p.stem, None))
+    return saved
+
+
 def _is_valid_playlist(tracks) -> bool:
     """saveq-Format: Liste von [url, titel]-Paaren, beides Strings."""
     return isinstance(tracks, list) and all(
@@ -119,18 +133,15 @@ class QueuePersistenceMixin:
     @commands.command(name="lists")
     async def lists(self, ctx):
         """Zeigt alle gespeicherten Queues."""
-        files = sorted(PLAYLISTS_DIR.glob("*.json"))
-        if not files:
+        # Liest jede Playlist-Datei – im Worker-Thread, nicht im Event-Loop (ADR 0005).
+        saved = await asyncio.to_thread(_saved_queues)
+        if not saved:
             await ctx.send(t("status.no_saved_queues"))
             return
-        lines = []
-        for p in files:
-            try:
-                with open(p, encoding="utf-8") as f:
-                    count = len(json.load(f))
-                lines.append(f"• **{p.stem}** ({count} Titel)")
-            except Exception:
-                lines.append(f"• **{p.stem}**")
+        lines = [
+            f"• **{name}**" if count is None else f"• **{name}** ({t('misc.tracks_count', count=count)})"
+            for name, count in saved
+        ]
         await ctx.send(t("status.saved_queues", lines="\n".join(lines)))
 
     def _write_last_queue(self, seq, queue_data):

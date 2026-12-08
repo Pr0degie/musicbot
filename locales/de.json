@@ -164,6 +164,7 @@
   "misc.option_line": "**Option {letter}:** {title}",
   "misc.cookies_reloaded": "Cookies neu geladen. Quelle: {source}",
   "misc.songs_count": "{count} Songs",
+  "misc.tracks_count": "{count} Titel",
   "misc.files_count": "{count} Dateien",
   "misc.auto_leave": "👋 Alle weg – ich geh dann auch. Bis zum nächsten Mal!",
   "misc.idle_leave": "💤 Lange nichts gespielt – ich verlasse den Channel. Ruf mich mit !j zurück.",
