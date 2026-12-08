@@ -121,3 +121,51 @@ def test_gestartete_quelle_wird_nicht_beendet(monkeypatch, tmp_path):
         cleanup_cog(mc)
 
     asyncio.run(run())
+
+
+# ---------------------------------------------------------------------------
+# Derselbe Fall beim Radio-Start (_play_radio_stream)
+# ---------------------------------------------------------------------------
+
+def test_radio_play_wirft_quelle_wird_beendet_und_radio_modus_endet(monkeypatch, tmp_path):
+    """vc.play() scheitert (z. B. spricht gerade die DM-Bridge): früher blieb
+    is_radio gesetzt – play_next war blockiert, der Bot stumm im Radio-Modus,
+    und die Exception landete als „Error: CommandInvokeError" im Chat."""
+    from utils.i18n import t
+
+    async def run():
+        mc, ctx = _setup(monkeypatch, tmp_path, RaisingVoiceClient())
+        mc.is_playing = False
+
+        started = await mc._play_radio_stream(ctx, "https://radio.example/stream", "Testsender")
+
+        assert started is False
+        source = _die_eine_quelle()
+        assert source.cleanups == 1, "FFmpeg-Prozess der verworfenen Quelle muss beendet werden"
+        assert mc.is_radio is False and mc.is_playing is False
+        assert mc._radio_session is None
+        assert mc._playback_done.is_set(), "es läuft kein eigener Player, auf den jemand warten müsste"
+        assert ctx.texts[-1] == t("error.stream_busy")
+        assert list(mc.queue) == [(URL, "Song")], "die Queue bleibt unberührt"
+        cleanup_cog(mc)
+
+    asyncio.run(run())
+
+
+def test_radio_voice_client_weg_nach_dem_karten_rueckbau(monkeypatch, tmp_path):
+    """Der Voice-Client verschwindet während des awaits vor vc.play()."""
+    async def run():
+        mc, ctx = _setup(monkeypatch, tmp_path, FakeVoiceClient())
+
+        async def retire_und_trennen(msg, title=None):
+            ctx.voice_client = None
+
+        mc._retire_np_message = retire_und_trennen
+
+        assert await mc._play_radio_stream(ctx, "https://radio.example/stream", "Testsender") is False
+
+        assert _die_eine_quelle().cleanups == 1
+        assert mc.is_radio is False and mc._playback_done.is_set()
+        cleanup_cog(mc)
+
+    asyncio.run(run())

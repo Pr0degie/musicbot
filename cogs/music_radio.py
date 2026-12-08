@@ -189,9 +189,24 @@ class RadioMixin:
         # Pausierter Player (!x, dann !radio – Song oder anderer Sender):
         # discord.py würde ihn in play() nur ersetzen, nicht stoppen. Synchron,
         # direkt vor play() – wie in play_next.
-        if ctx.voice_client.is_paused():
-            self._discard_paused_player(ctx.voice_client)
-        ctx.voice_client.play(source, after=after_radio)
+        vc = ctx.voice_client
+        try:
+            if vc is None:
+                # Während des awaits oben getrennt (!l, Rauswurf, Auto-Leave).
+                raise discord.ClientException("Not connected to voice.")
+            if vc.is_paused():
+                self._discard_paused_player(vc)
+            vc.play(source, after=after_radio)
+        except Exception as e:
+            # Client weg oder belegt (z. B. spricht gerade die DM-Bridge):
+            # after_radio läuft für diese Quelle nie. Ohne Aufräumen bliebe der
+            # Radio-Modus ohne Ton stehen (play_next blockiert) und FFmpeg liefe weiter.
+            logger.warning(f"[Radio] Stream ließ sich nicht starten ({type(e).__name__}: {e}): {name}")
+            self._discard_source(source)
+            self._stop_radio()
+            self._playback_done.set()
+            await ctx.send(t("error.stream_busy"))
+            return False
         self._player_token = token
 
         view = MusicControlView(
