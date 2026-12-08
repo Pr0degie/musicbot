@@ -6,7 +6,7 @@ from discord.ui import ActionRow, Button, Container, LayoutView, MediaGallery, S
 from utils.logger import logger
 from utils.tasks import spawn
 from utils.voice import stop_playback
-from utils.checks import same_voice_allowed
+from utils.checks import check_same_voice_interaction
 from utils.i18n import t
 from utils.text import clean_title, link_label
 
@@ -107,8 +107,7 @@ class MusicControlView(LayoutView):
             async def guarded(interaction: discord.Interaction):
                 # REQUIRE_SAME_VOICE gilt für jeden Button der Karte, nicht nur
                 # für die getippten Befehle (Default aus, Owner immer durch).
-                if not await same_voice_allowed(interaction.client, interaction.user, self.ctx.voice_client):
-                    await interaction.response.send_message(t("error.same_voice_required"), ephemeral=True)
+                if not await check_same_voice_interaction(interaction, self.ctx.voice_client):
                     return
                 await callback(interaction)
 
@@ -408,8 +407,7 @@ class UndoClearView(View):
 
     @discord.ui.button(label=t("button.undo"), style=discord.ButtonStyle.secondary)
     async def undo(self, interaction: discord.Interaction, button: Button):
-        if not await same_voice_allowed(interaction.client, interaction.user, self.ctx.voice_client):
-            await interaction.response.send_message(t("error.same_voice_required"), ephemeral=True)
+        if not await check_same_voice_interaction(interaction, self.ctx.voice_client):
             return
         self.stop()
         count = self.music_cog._restore_cleared(self.snapshot)
@@ -460,6 +458,10 @@ class SearchAutoplayView(View):
 
     def _make_callback(self, entry):
         async def callback(interaction: discord.Interaction):
+            # REQUIRE_SAME_VOICE: die Alternative überspringt den laufenden Song
+            # bzw. baut die Queue um – wie Skip/!move nur aus dem Channel des Bots.
+            if not await check_same_voice_interaction(interaction, self.ctx.voice_client):
+                return
             url = entry.get("webpage_url") or entry.get("url")
             # Bereinigt wie beim Einreihen – sonst griffe der Titelvergleich
             # mit current_track/Queue unten ins Leere.

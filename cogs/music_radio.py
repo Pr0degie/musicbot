@@ -21,7 +21,7 @@ from utils.logger import logger
 from utils.voice import PlayerToken, start_clock_at_first_packet, stop_playback
 from utils.i18n import t
 from utils.url_check import enforce_url_policy
-from utils.checks import check_admin
+from utils.checks import check_admin, check_same_voice
 from views.music_controls import MusicControlView
 
 RADIO_STATIONS_FILE = Path("radio_stations.json")
@@ -334,6 +334,12 @@ class RadioMixin:
                 stations[key]["name"] = tokens[2]
                 await asyncio.to_thread(_write_stations, stations)
                 await ctx.send(t("radio.station_renamed", old=old_name, new=tokens[2]))
+            return
+
+        # REQUIRE_SAME_VOICE: ab hier wird ein Sender gestartet, der laufende
+        # Musik bzw. den laufenden Sender ablöst. Senderliste und
+        # delete/rename (oben) fassen die Wiedergabe nicht an und bleiben frei.
+        if not await check_same_voice(ctx):
             return
 
         if not await self._ensure_voice(ctx):

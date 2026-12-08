@@ -67,8 +67,10 @@ def _parse_role_id(value) -> int:
 
 
 # Wiedergabe-steuernde Commands (!s, !stop, !clear, !eq, !seek, !now, !remove,
-# !move, !shuffle, !x, !resume, !loop, !replay) und alle Buttons der
-# Now-Playing-Karte und der !q-Ansicht erfordern denselben Voice-Channel wie der Bot.
+# !move, !shuffle, !x, !resume, !loop, !replay, !radio <Sender>, !l) und alle Buttons
+# der Now-Playing-Karte, der !q-Ansicht und der Suchtreffer erfordern denselben
+# Voice-Channel wie der Bot. !j holt den Bot nicht von seinen Zuhörern weg; !p/!next
+# bleiben frei, solange sie nur einreihen (nicht, wenn sie ein laufendes Radio ablösen).
 # false (Default) = kein Check. Owner ist immer ausgenommen (utils/checks.py).
 REQUIRE_SAME_VOICE = _parse_bool(os.getenv("REQUIRE_SAME_VOICE", "false"))
 

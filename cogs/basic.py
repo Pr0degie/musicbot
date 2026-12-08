@@ -7,6 +7,7 @@ from discord.ext import commands
 
 from utils.i18n import t
 import config
+from utils.checks import check_same_voice, has_listeners
 from utils.voice import connect_voice, disconnect_voice, move_voice
 
 
@@ -86,6 +87,14 @@ class BasicCommands(commands.Cog):
                         and not await self.bot.is_owner(ctx.author)):
                     await ctx.send(t("error.move_owner_only"))
                     return
+                # REQUIRE_SAME_VOICE: den Bot nicht seinen Zuhörern wegholen. Wer
+                # aus einem anderen Channel ruft, sitzt per Definition nicht beim
+                # Bot – durch kommt dann nur der Owner. Sitzt niemand mehr beim
+                # Bot, gibt es nichts zu schützen (sonst käme er bis zum
+                # Auto-Leave nicht mehr vom Fleck).
+                if (ctx.voice_client.channel != channel and has_listeners(ctx.voice_client)
+                        and not await check_same_voice(ctx)):
+                    return
                 try:
                     await move_voice(ctx.voice_client, channel)
                     await ctx.send(t("status.moved_to", channel=channel.name))
@@ -154,6 +163,9 @@ class BasicCommands(commands.Cog):
             # Mit Move-Schutz darf nur der Owner den Bot wegschicken.
             if config.MOVE_GUARD and not await self.bot.is_owner(ctx.author):
                 await ctx.send(t("error.leave_owner_only"))
+                return
+            # REQUIRE_SAME_VOICE: von außerhalb des Channels schickt niemand den Bot weg.
+            if not await check_same_voice(ctx):
                 return
             try:
                 await disconnect_voice(ctx.voice_client)

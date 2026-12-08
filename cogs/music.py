@@ -19,7 +19,7 @@ from utils.voice import connect_voice, stop_playback
 from utils.i18n import t
 from utils.paths import DATA_DIR
 from utils.url_check import enforce_url_policy
-from utils.checks import require_same_voice, require_admin
+from utils.checks import check_same_voice, require_same_voice, require_admin
 from utils.ffmpeg import ffmpeg_header_opts, stderr_tail, classify_ffmpeg_error
 from utils.text import clean_title, parse_time, progress_bar
 from discord.ext import commands, tasks
@@ -462,6 +462,11 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             return
         logger.info(f"[p] Eingabe erhalten: {eingabe}")
 
+        # Einreihen darf jeder – aber bei laufendem Radio beendet !p den Sender
+        # (Radio-Übernahme). Das ist ein Wiedergabe-Stopp → REQUIRE_SAME_VOICE.
+        if self.is_radio and not await check_same_voice(ctx):
+            return
+
         # yt_dlp-Abfrage sofort starten – parallel zum Voice-Join (beim ersten
         # !p ein voller Handshake) statt dahinter. Scheitert der Join, läuft sie
         # ins Leere (start_early schluckt das Ergebnis).
@@ -564,6 +569,9 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
     async def next_song(self, ctx, *, eingabe):
         """Fügt einen Song an die erste Stelle der Queue ein (spielt als nächstes).
         Format: !next URL  oder  !next URL||Titel  oder  !next Suchbegriff"""
+        # Wie bei !p: die Radio-Übernahme beendet den Sender → REQUIRE_SAME_VOICE.
+        if self.is_radio and not await check_same_voice(ctx):
+            return
         if not await self._ensure_voice(ctx):
             return
 

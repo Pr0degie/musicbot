@@ -3,7 +3,7 @@ from collections import deque
 import discord
 from discord.ui import Button, Select, View
 
-from utils.checks import same_voice_allowed
+from utils.checks import check_same_voice_interaction
 from utils.i18n import t
 
 # Discord-Nachrichtenlimit ist 2000 Zeichen; Budget für die reine Songliste
@@ -132,8 +132,7 @@ class QueueView(View):
     async def _apply(self, interaction: discord.Interaction, to_front: bool):
         """Gewählten Song entfernen oder nach vorne ziehen, dann Liste neu laden."""
         cog = self.music_cog
-        if not await same_voice_allowed(interaction.client, interaction.user, self.ctx.voice_client):
-            await interaction.response.send_message(t("error.same_voice_required"), ephemeral=True)
+        if not await check_same_voice_interaction(interaction, self.ctx.voice_client):
             return
         idx = self._find_live()
         feedback = t("error.queue_item_gone")
