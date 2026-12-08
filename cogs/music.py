@@ -38,6 +38,36 @@ from cogs.music_enqueue import _YTDLP_FAILED, search_query, start_early
 SCORE_FILE = DATA_DIR / "play_counts.json"
 
 
+def load_play_counts(path=None) -> dict:
+    """Liest play_counts.json: {url: {"title": str, "count": int}}.
+
+    Fehlt die Datei → {}. Eine kaputte Datei (kein JSON, kein Objekt, einzelne
+    unbrauchbare Einträge – typisch nach einer Handänderung) darf den Bot nicht
+    lahmlegen: _record_play läuft bei jedem Songstart, ein falsch geformter
+    Zähler ließe dort jeden Track scheitern. Brauchbare Einträge bleiben, der
+    Rest wird ignoriert (wie bei radio_stations.json und favorites.json)."""
+    path = SCORE_FILE if path is None else path
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return {}
+    except (ValueError, OSError) as e:   # JSONDecodeError, UnicodeDecodeError
+        logger.warning(f"[Score] {path} ist unlesbar ({type(e).__name__}) – starte mit leeren Zählern.")
+        return {}
+    if not isinstance(data, dict):
+        logger.warning(f"[Score] {path} hat ein unerwartetes Format – starte mit leeren Zählern.")
+        return {}
+    counts = {
+        url: entry for url, entry in data.items()
+        if isinstance(entry, dict) and isinstance(entry.get("title"), str)
+        and isinstance(entry.get("count"), int) and not isinstance(entry.get("count"), bool)
+    }
+    if len(counts) != len(data):
+        logger.warning(f"[Score] {len(data) - len(counts)} unbrauchbare Einträge in {path} ignoriert.")
+    return counts
+
+
 class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixin,
                     VoiceLifecycleMixin, VoiceGuardMixin, PlaybackUiMixin, PlaybackMixin,
                     commands.Cog):
@@ -218,11 +248,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         self._start_time = time.monotonic()
         self._process = psutil.Process()
 
-        try:
-            with open(SCORE_FILE, encoding="utf-8") as f:
-                self._play_counts: dict = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
-            self._play_counts: dict = {}
+        self._play_counts: dict = load_play_counts()
         self._favorites = load_favorites()   # gemeinsame Liste des Servers (⭐, !fav)
 
         # Downloader hält alle yt_dlp-Instanzen und den Metadaten-Cache.
