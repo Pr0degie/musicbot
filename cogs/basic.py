@@ -10,6 +10,22 @@ import config
 from utils.checks import check_same_voice, has_listeners
 from utils.voice import connect_voice, disconnect_voice, move_voice
 
+# ShowWindow-Wert „minimiert, ohne Fokus“ – subprocess kennt nur SW_HIDE.
+_SW_SHOWMINNOACTIVE = 7
+
+
+def _background_startupinfo():
+    """STARTUPINFO für das Bot-Fenster nach ``!restart`` (nur Windows).
+
+    Das neue Konsolenfenster startet minimiert in der Taskleiste und bekommt
+    keinen Fokus – wie ``start "MusicBot" /min`` in start.bat. Ein normal
+    geöffnetes Fenster legt sich sonst über ein laufendes Vollbildspiel.
+    """
+    info = subprocess.STARTUPINFO()
+    info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    info.wShowWindow = _SW_SHOWMINNOACTIVE
+    return info
+
 
 class BasicCommands(commands.Cog):
     """Grundlegende Bot-Befehle: Voice-Channel-Management, Ping und Echo."""
@@ -141,15 +157,17 @@ class BasicCommands(commands.Cog):
             # das Kind teilt die Konsole mit start.bat, dessen `pause` dann mit
             # dem Bot um stdin konkurriert, und argv wird nicht Windows-konform
             # gequotet (Pfade mit Leerzeichen brechen). Deshalb sauberer Schnitt:
-            # neues Konsolenfenster, alter Prozess beendet sich hart.
+            # neues Konsolenfenster (minimiert, ohne Fokus), alter Prozess
+            # beendet sich hart.
             # sys.executable ist bereits die venv-Python aus start.bat – die
             # .bat muss nicht erneut laufen (activate setzt nur PATH/Umgebung,
             # ihr `pause` beendet nur das alte Fenster).
             subprocess.Popen(
                 [sys.executable] + sys.argv,
                 creationflags=subprocess.CREATE_NEW_CONSOLE,
+                startupinfo=_background_startupinfo(),
             )
-            logger.info("[restart] Neustart in neuer Konsole (CREATE_NEW_CONSOLE) – beende alten Prozess")
+            logger.info("[restart] Neustart in neuer Konsole (CREATE_NEW_CONSOLE, minimiert) – beende alten Prozess")
             os._exit(0)
             return  # unerreichbar – nur für Tests, die os._exit mocken
         # Linux/macOS: echter exec ersetzt den Prozess in-place.

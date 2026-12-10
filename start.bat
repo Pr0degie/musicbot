@@ -20,4 +20,7 @@ REM ab und fragt "Terminate batch job (Y/N)?", was nach dem geordneten
 REM Herunterfahren (utils/shutdown.py) zusaetzliche Tastendruecke kostet. Im
 REM eigenen Fenster laeuft nur python.exe: dort wirkt Strg+C direkt, und mit
 REM dem Bot endet auch das Fenster. Startfehler stehen in logs/bot.log.
-start "MusicBot" python main.py
+REM /min: das Fenster startet minimiert in der Taskleiste und bekommt keinen
+REM Fokus - es legt sich nicht ueber ein Vollbildspiel. !restart haelt es
+REM genauso (cogs/basic.py).
+start "MusicBot" /min python main.py
