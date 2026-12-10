@@ -1,5 +1,5 @@
-"""Tests für !restart: Windows → Popen in neuer Konsole (CREATE_NEW_CONSOLE) +
-os._exit, Linux/macOS → os.execv in-place. Vor beiden Pfaden: Voice-Disconnect
+"""Tests für !restart: Windows → Popen in neuer, minimierter Konsole
+(CREATE_NEW_CONSOLE + STARTUPINFO) + os._exit, Linux/macOS → os.execv in-place. Vor beiden Pfaden: Voice-Disconnect
 + Flush (Scores, dann Cache). Der frühere wt.exe/WSL-Pfad existiert nicht mehr."""
 
 import asyncio
@@ -11,6 +11,7 @@ from cogs.basic import BasicCommands
 from tests.conftest import FakeCtx
 
 FAKE_NEW_CONSOLE = 0x10
+FAKE_STARTUPINFO = object()
 
 
 class FakeVC:
@@ -35,9 +36,11 @@ def _setup(monkeypatch, platform):
     )
 
     def fake_popen(args, **kwargs):
-        calls.append(("popen", list(args), kwargs.get("creationflags")))
+        calls.append(("popen", list(args), kwargs.get("creationflags"), kwargs.get("startupinfo")))
 
     monkeypatch.setattr(sys, "platform", platform)
+    # STARTUPINFO gibt es nur auf Windows-Python → Helfer für den Test ersetzen.
+    monkeypatch.setattr(basic_mod, "_background_startupinfo", lambda: FAKE_STARTUPINFO)
     # Auf Linux-Python existiert das Attribut nicht → für den Test bereitstellen.
     monkeypatch.setattr(basic_mod.subprocess, "CREATE_NEW_CONSOLE", FAKE_NEW_CONSOLE, raising=False)
     monkeypatch.setattr(basic_mod.subprocess, "Popen", fake_popen)
@@ -54,10 +57,12 @@ def test_restart_windows_new_console(monkeypatch):
         assert music._stopped_by_user is True
         # Flush-Reihenfolge bleibt: Scores → Cache, danach Popen + harter Exit.
         assert calls[:2] == ["flush_scores", "flush_cache"]
-        kind, args, creationflags = calls[2]
+        kind, args, creationflags, startupinfo = calls[2]
         assert kind == "popen"
         assert args == [sys.executable] + sys.argv
         assert creationflags == FAKE_NEW_CONSOLE
+        # Neues Fenster minimiert und ohne Fokus – sonst legt es sich über ein Vollbildspiel.
+        assert startupinfo is FAKE_STARTUPINFO
         assert calls[3] == "os._exit"
         assert len(calls) == 4  # insbesondere: kein execv auf Windows
 
