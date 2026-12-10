@@ -83,6 +83,10 @@ MOVE_GUARD = _parse_bool(os.getenv("MOVE_GUARD", "false"))
 # dieser Rolle ODER den Bot-Owner. 0/leer (Default) = kein Gating.
 ADMIN_ROLE_ID = _parse_role_id(os.getenv("ADMIN_ROLE_ID", ""))
 
+# Wenn gesetzt (Discord-Kanal-ID): nach jedem Start schreibt der Bot dort einmal
+# „bin online“ (utils/online_notice.py). 0/leer (Default) = keine Nachricht.
+ONLINE_CHANNEL_ID = _parse_role_id(os.getenv("ONLINE_CHANNEL_ID", ""))
+
 
 def _parse_max_mb(value) -> int:
     """Nicht-negative Ganzzahl in MB; leer oder ungültig → 0 (= Cleanup aus)."""

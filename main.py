@@ -10,7 +10,7 @@ from cogs.basic import BasicCommands
 from cogs.music import MusicCommands
 from cogs.dm_bridge import DMBridge
 from cogs.voice_listen import VoiceListen
-from config import TOKEN
+from config import ONLINE_CHANNEL_ID, TOKEN
 from discord.ext import commands
 from utils.logger import logger
 from utils.shutdown import install_sigint_handler
@@ -77,6 +77,12 @@ class MusicBot(commands.Bot):
             from utils.ytdlp_update import check_ytdlp_update
 
             spawn(check_ytdlp_update(), "yt-dlp-Update-Check")
+            # Ebenfalls nur beim ersten on_ready: „bin online“ im Chat, falls
+            # ein Kanal dafür eingetragen ist (Default aus).
+            if ONLINE_CHANNEL_ID:
+                from utils.online_notice import announce_online
+
+                spawn(announce_online(self, ONLINE_CHANNEL_ID), "Online-Nachricht")
 
 
 if _migrated:
