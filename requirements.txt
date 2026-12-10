@@ -9,5 +9,10 @@ psutil
 # Version heben. Die DM-Bridge ist ein aiohttp-Server: Sicherheits-Updates nachziehen
 # (pip-audit -r requirements.txt), 3.11.16 hatte Dutzende offene Advisories.
 aiohttp==3.14.5
+# Sprachverschlüsselung (DAVE), kommt über discord.py[voice] – dort ohne Obergrenze
+# (davey>=0.1.0). davey 0.2.0 leitet die Schlüssel erst in prepare_transition() ab, das
+# discord.py 2.7.1 nie aufruft: der Bot „spielt“, Discord zeigt den grünen Ring, niemand
+# hört etwas. Pin erst lösen, wenn discord.py 0.2 unterstützt (Rapptz/discord.py#10548).
+davey==0.1.7
 
 # Optional: eigenes Zuhören der Sprachsteuerung → requirements-voice.txt
