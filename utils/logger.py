@@ -186,6 +186,7 @@ _ESSENTIAL_TAGS = {
     "Config",                                # fehlende .env-Keys beim Start
     "Sprachbefehl", "Voice-Listen",          # gesprochene Befehle
     "Favoriten",                             # ⭐/!fav – Nutzeraktion
+    "Playlist",                              # !pl / Playlist-Menü – Nutzeraktion
 }
 
 # Interna der Download-Pipeline: nur in debug interessant. WARNING+ dieser

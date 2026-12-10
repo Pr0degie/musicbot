@@ -71,6 +71,7 @@ def _parse_role_id(value) -> int:
 # der Now-Playing-Karte, der !q-Ansicht und der Suchtreffer erfordern denselben
 # Voice-Channel wie der Bot. !j holt den Bot nicht von seinen Zuhörern weg; !p/!next
 # bleiben frei, solange sie nur einreihen (nicht, wenn sie ein laufendes Radio ablösen).
+# !pl play/shuffle ersetzen die Queue und sind geprüft, !pl queue verhält sich wie !p.
 # false (Default) = kein Check. Owner ist immer ausgenommen (utils/checks.py).
 REQUIRE_SAME_VOICE = _parse_bool(os.getenv("REQUIRE_SAME_VOICE", "false"))
 
@@ -79,8 +80,8 @@ REQUIRE_SAME_VOICE = _parse_bool(os.getenv("REQUIRE_SAME_VOICE", "false"))
 # false (Default) = heutiges Verhalten (ADR 0004).
 MOVE_GUARD = _parse_bool(os.getenv("MOVE_GUARD", "false"))
 
-# Wenn gesetzt: !radio delete/rename, !reloadcookies und !format nur für Mitglieder
-# dieser Rolle ODER den Bot-Owner. 0/leer (Default) = kein Gating.
+# Wenn gesetzt: !radio delete/rename, !pl rename/delete, !reloadcookies und !format nur
+# für Mitglieder dieser Rolle ODER den Bot-Owner. 0/leer (Default) = kein Gating.
 ADMIN_ROLE_ID = _parse_role_id(os.getenv("ADMIN_ROLE_ID", ""))
 
 # Wenn gesetzt (Discord-Kanal-ID): nach jedem Start schreibt der Bot dort einmal

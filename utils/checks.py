@@ -76,21 +76,36 @@ def has_listeners(vc) -> bool:
     return any(not getattr(m, "bot", False) for m in members)
 
 
+async def admin_allowed(bot, author) -> bool:
+    """Kern der ADMIN_ROLE_ID-Prüfung (ohne Meldung) – Aufruf über check_admin
+    (Commands) bzw. check_admin_interaction (Buttons)."""
+    role_id = getattr(config, "ADMIN_ROLE_ID", 0)
+    if not role_id:
+        return True
+    roles = getattr(author, "roles", None) or []
+    if any(getattr(r, "id", None) == role_id for r in roles):
+        return True
+    return await bot.is_owner(author)
+
+
 async def check_admin(ctx) -> bool:
     """True wenn ADMIN_ROLE_ID nicht gesetzt ist, der User die Rolle hat oder Owner ist.
 
     Direkt aufrufbar (für Subcommands wie !radio delete/rename) – sendet die
     Fehlermeldung selbst.
     """
-    role_id = getattr(config, "ADMIN_ROLE_ID", 0)
-    if not role_id:
-        return True
-    roles = getattr(ctx.author, "roles", None) or []
-    if any(getattr(r, "id", None) == role_id for r in roles):
-        return True
-    if await ctx.bot.is_owner(ctx.author):
+    if await admin_allowed(ctx.bot, ctx.author):
         return True
     await ctx.send(t("error.admin_required"))
+    return False
+
+
+async def check_admin_interaction(interaction) -> bool:
+    """check_admin für Buttons und Menüs: geprüft wird, wer geklickt hat. Bei
+    einer Absage ist die Interaktion danach beantwortet (ephemer)."""
+    if await admin_allowed(interaction.client, interaction.user):
+        return True
+    await interaction.response.send_message(t("error.admin_required"), ephemeral=True)
     return False
 
 

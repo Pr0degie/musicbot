@@ -30,6 +30,7 @@ from cogs.music_radio import RadioMixin
 from cogs.music_stats import StatsMixin
 from cogs.music_queue_io import QueuePersistenceMixin
 from cogs.music_favorites import FavoritesMixin, load_favorites
+from cogs.music_playlists import PlaylistMixin
 from cogs.music_voice_ui import VoiceLifecycleMixin, PlaybackUiMixin
 from cogs.music_voice_guard import VoiceGuardMixin
 from cogs.music_playback import PlaybackMixin
@@ -68,13 +69,13 @@ def load_play_counts(path=None) -> dict:
     return counts
 
 
-class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixin,
+class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixin, PlaylistMixin,
                     VoiceLifecycleMixin, VoiceGuardMixin, PlaybackUiMixin, PlaybackMixin,
                     commands.Cog):
     """Cog für alle Musikbefehle: Wiedergabe, Queue, EQ, Autoplay.
 
-    Radio-, Statistik-, Queue-Persistenz- und Favoriten-Befehle sind in Mixins ausgelagert
-    (cogs/music_radio.py, music_stats.py, music_queue_io.py, music_favorites.py) – sie teilen sich
+    Radio-, Statistik-, Queue-Persistenz-, Favoriten- und Playlist-Befehle sind in Mixins ausgelagert
+    (cogs/music_radio.py, music_stats.py, music_queue_io.py, music_favorites.py, music_playlists.py) – sie teilen sich
     denselben Instanz-State und werden über die MRO als Cog-Commands registriert.
     """
 
