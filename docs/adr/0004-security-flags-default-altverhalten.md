@@ -19,3 +19,5 @@ Die einzelnen Flags (`URL_VALIDATION`, `REQUIRE_SAME_VOICE`, `ADMIN_ROLE_ID`) un
 
 - Check-Fehlermeldungen kommen via i18n aus dem Check selbst; die `CheckFailure` schluckt `on_command_error` still.
 - Checks greifen nicht in Tests, die Commands über `.callback` aufrufen.
+
+**Stand 2026-12-10:** `ADMIN_ROLE_ID` deckt jetzt auch `!pl rename`/`!pl delete` ab, samt den gleichnamigen Buttons des Playlist-Menüs. Dafür ist der Kern der Prüfung als `admin_allowed(bot, author)` herausgezogen (analog `same_voice_allowed`); `check_admin` (Commands) und das neue `check_admin_interaction` (Buttons) senden nur noch die Meldung. Die Owner-Garantie steckt im Kern und gilt damit für beide Wege.

@@ -51,6 +51,11 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 | `!loadq <name>` | Gespeicherte Queue laden |
 | `!loadq last` | Queue der letzten Session laden |
 | `!lists` | Gespeicherte Queues auflisten |
+| `!pl` (`!playlist`) | Playlist-Menü mit Buttons: Playlist auswählen, dann abspielen, einreihen, mischen, Titel hinzufügen/entfernen, umbenennen, löschen; Queue speichern oder YouTube-Playlist importieren. Favoriten und letzte Session stehen mit in der Liste |
+| `!pl <name>` | Playlist direkt öffnen |
+| `!pl play\|shuffle\|queue <name>` | Sofort abspielen (ersetzt die Queue), gemischt abspielen oder an die Queue hängen |
+| `!pl save <name>` · `!pl add <name> [url/suche]` · `!pl remove <name> <nr>` | Queue speichern · laufenden Song (oder URL/Suchtreffer) hinzufügen · Titel entfernen |
+| `!pl rename <alt> <neu>` · `!pl delete <name>` · `!pl import <playlist-url> [name]` | Umbenennen/Löschen (Admin-Rolle, falls gesetzt) · YouTube-Playlist speichern, ohne sie abzuspielen |
 
 **Audio & Radio**
 
@@ -81,7 +86,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 | `!reloadcookies` | `cookies.txt` neu laden ohne Bot-Neustart |
 | `!listen on\|off` | Sprachsteuerung an/aus (setzt `VOICE_CONTROL=true` voraus) |
 | `!debug on\|off` | Terminal-Ausgabe: volle Diagnose oder nur das Wesentliche (`bot.log` ist immer vollständig) |
-| `!restart` | Bot neu starten (nur Owner) — Windows: neues Konsolenfenster, Linux: in-place |
+| `!restart` | Bot neu starten (nur Owner) — Windows: neues (minimiertes) Konsolenfenster, Linux: in-place |
 
 ---
 
@@ -102,6 +107,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 │   ├── music_stats.py         # StatsMixin: !score, !stats
 │   ├── music_queue_io.py      # QueuePersistenceMixin: !saveq, !loadq, !lists
 │   ├── music_favorites.py     # FavoritesMixin: !fav, !favs, ⭐ (data/favorites.json)
+│   ├── music_playlists.py     # PlaylistMixin: !playlist / !pl (Playlists verwalten und abspielen)
 │   ├── downloader.py          # Downloader: resolve_track-Phasen (Datei, progressiver Download oder Stream)
 │   ├── downloader_ydl.py      # yt_dlp-Instanzen (schneller YouTube-Client), Cookie-Modus, Extraktion
 │   ├── downloader_cache.py    # Metadaten-Cache (data/metadata_cache.json)
@@ -116,6 +122,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 ├── views/
 │   ├── music_controls.py      # Now-Playing-Karte + Buttons (Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop, Leeren, Favorit)
 │   ├── queue_view.py          # Paginierte Queue-Ansicht
+│   ├── playlist_view.py       # Playlist-Menü (!pl): Übersicht + Detailansicht mit Buttons
 │   └── help_view.py           # Paginierte !help-Ansicht
 ├── utils/                     # logger (Konsole + logs/bot.log), paths (data/, logs/), files.safe_unlink, i18n.t, voice, text, ffmpeg, checks, …
 ├── tools/
@@ -126,7 +133,8 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 │   └── de.json                # Deutsche Texte
 ├── data/                      # Laufzeitdaten, legt der Bot selbst an (nicht in git)
 │   ├── downloads/             # Audio-Cache
-│   ├── playlists/             # Gespeicherte Queues (!saveq / !loadq)
+│   ├── playlists/             # Gespeicherte Queues / Playlists (!saveq, !loadq, !pl)
+│   ├── online_messages.txt    # Optional: eigene Sprüche für die Online-Nachricht (eine Zeile = ein Spruch)
 │   └── *.json                 # last_queue, metadata_cache, play_counts, favorites
 ├── logs/                      # bot.log (aktueller Lauf) + bot.log.1 … .10 (vorherige Läufe)
 └── tests/                     # pytest-Suite

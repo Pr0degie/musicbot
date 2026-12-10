@@ -9,6 +9,8 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
 1. `curl http://127.0.0.1:8765/debug` — Live-Zustand (Voice-Client lebt? `poller_dead`, Gateway-Stille, Track, Queue).
 2. `python tools/logsummary.py` — letzter Lauf als Zeitleiste; `logs/bot.log.1` = vorheriger Lauf, `--list` alle.
 3. Hänger: `py-spy dump --pid <pid>`. Details → [logging.md](docs/architecture/logging.md) → *Fehlersuche*.
+4. Der Bot läuft aus `venv\` — Pakete dort prüfen (`venv/Scripts/python.exe -m pip list`), nicht im globalen Python.
+   „Spielt, grüner Ring, kein Ton" bei gesundem `/debug` = `davey`-Version → [ADR 0015](docs/adr/0015-davey-unter-0-2-gepinnt.md).
 
 ## Invarianten — niemals brechen
 
@@ -43,6 +45,9 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
   `__file__` (`tools/multi_bots.py` trennt Instanzen über das cwd); `radio_stations.json` bleibt im Root → [ADR 0014](docs/adr/0014-laufzeitdaten-data-und-logs.md).
 - yt_dlp-Titel (`info`/`entry["title"]`) nur durch `utils/text.clean_title()` in Queue/Meldungen – Titel werden per `==`
   verglichen (Alternativ-Buttons, Duplikat-Warnung), ein Roh-Titel daneben bricht das (`tests/test_clean_title.py`).
+- `davey` bleibt in `requirements.txt` unter 0.2 gepinnt, bis discord.py 0.2 unterstützt → [ADR 0015](docs/adr/0015-davey-unter-0-2-gepinnt.md).
+- Playlist-Dateien ändern nur die `pl_op_*`-Methoden (`cogs/music_playlists.py`, unter `_playlist_lock`); das `!pl`-Menü
+  startet Wiedergabe nie selbst, sondern führt `!pl play|shuffle|queue` als Klicker aus → [architecture.md](docs/architecture.md).
 - Zieldatei eines Tracks nur über `dl._target_path(info)`, nie direkt `prepare_filename` (im mp3-Modus heißt die Datei `<name>.mp3`).
 
 ## Landkarte
@@ -54,5 +59,5 @@ Modul-Übersicht und Themen-Dateien → [`docs/architecture.md`](docs/architectu
 `downloader_cache.py` (Metadaten-Cache) / `downloader_prefetch.py` / `downloader_cleanup.py` /
 `downloader_progressive.py` (In-Flight-Registry, progressiver Download), `cogs/music.py` + Mixins `music_playback.py`
 (`play_next`-Kern, erbt `music_track_end.py` / `music_enqueue.py` / `music_prefetch.py`) / `music_voice_ui.py`
-(Voice-Lifecycle, Reparatur, Watchdog) / `music_radio.py` / `music_stats.py` / `music_queue_io.py` / `music_favorites.py` → [ADR 0009](docs/adr/0009-music-cog-mixin-zerlegung.md).
+(Voice-Lifecycle, Reparatur, Watchdog) / `music_radio.py` / `music_stats.py` / `music_queue_io.py` / `music_favorites.py` / `music_playlists.py` (`!pl`, Menü in `views/playlist_view.py`) → [ADR 0009](docs/adr/0009-music-cog-mixin-zerlegung.md).
 `cogs/dm_bridge.py` = HTTP-Server für den DM-Bot (`/speak`, `/command`, `/health`, `/debug`) → [ADR 0008](docs/adr/0008-dm-bridge-blocking-speak-ohne-callback.md).

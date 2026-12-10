@@ -57,6 +57,14 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
     außerdem `_write_last_queue` (der `last_queue.json`-Write nach jedem Track, läuft im Player-Thread)
   - **`cogs/music_favorites.py`** — `FavoritesMixin`: gemeinsame Favoritenliste des Servers (`!fav`, `!favs [play | remove <n>]`,
     ⭐ auf der Karte), `data/favorites.json` im saveq-Format; geladen in `__init__`, Writes per `to_thread` unter einem `asyncio.Lock`
+  - **`cogs/music_playlists.py`** — `PlaylistMixin`: `!playlist`/`!pl` (Gruppe) auf dem saveq-Format in `PLAYLISTS_DIR`;
+    `!saveq`/`!loadq`/`!lists` bleiben daneben. Kern sind die `pl_op_*`-Methoden (speichern, Titel hinzufügen/entfernen,
+    umbenennen, löschen): Lesen-Ändern-Schreiben unter `_playlist_lock`, Datei-I/O per `to_thread`, Rückgabe = Meldungstext,
+    Fehlschlag = `PlaylistError`. Sonderlisten: `favs` (Favoriten, bearbeitbar) und `last` (letzte Session, nur abspielbar);
+    diese Namen und die Unterbefehle sind als Playlist-Name gesperrt (`RESERVED_NAMES`). `_pl_start`: `play`/`shuffle`
+    ersetzen die Queue und starten über `_advance_to_front` (wie `!now`, daher `REQUIRE_SAME_VOICE`), `queue` hängt an wie
+    `!loadq`. `rename`/`delete` hängen an `ADMIN_ROLE_ID`. `_pl_split` trennt `<name> <rest>` am längsten vorhandenen Namen
+    (Namen dürfen Leerzeichen enthalten).
 - **`cogs/downloader.py`** — `Downloader` (`self.dl`), zusammengesetzt aus den fünf Mixins darunter. Selbst enthält
   die Datei nur noch `resolve_track()` mit seinen vier Phasen: `_resolve_metadata` → `_adopt_inflight` →
   `_clear_corpse` → `_acquire_file`. Re-exportiert nur gelesene Konstanten (`CACHE_TTL`, `METADATA_CACHE_FILE`,
@@ -102,7 +110,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   (48k-Stereo → 16k-Mono), `utils/speech_buffer.py` (`SpeakerBuffers`), `utils/stt.py` (faster-whisper) →
   [sprachsteuerung.md](architecture/sprachsteuerung.md).
 - **`utils/paths.py`** — `DATA_DIR` (`data/`: `downloads/`, `playlists/`, `last_queue.json`, `metadata_cache.json`,
-  `play_counts.json`, `favorites.json`) und `LOG_DIR` (`logs/`), beide relativ zum Arbeitsverzeichnis (Multi-Bot-Instanzen trennen sich
+  `play_counts.json`, `favorites.json`, optional `online_messages.txt`) und `LOG_DIR` (`logs/`), beide relativ zum Arbeitsverzeichnis (Multi-Bot-Instanzen trennen sich
   über das cwd); `migrate_legacy_layout()` zieht beim Start einmalig um, was noch im alten Layout direkt im
   Arbeitsverzeichnis liegt (`main.py`, vor allen anderen Imports), ohne Vorhandenes zu überschreiben.
   `radio_stations.json` bleibt im Root (versionierte Senderliste) → [ADR 0014](adr/0014-laufzeitdaten-data-und-logs.md).
@@ -110,7 +118,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   `rotate_on_start` (bot.log-Rotation) → [logging.md](architecture/logging.md); **`tools/logsummary.py`** —
   Zeitleiste eines Laufs aus `logs/bot.log` (`--list`, `--session`); **`tools/multi_bots.py`** — mehrere Instanzen parallel, je eigener Ordner `multi_bots/botN/` als cwd, Bridge-Port 8765+N → [multi-bots.md](multi-bots.md); **`utils/env_check.py`** — `missing_env_keys()`
   gegen `.env.example`, Startzeile `[Config]` in `setup_hook`.
-- **`utils/checks.py`** (`require_same_voice`/`check_same_voice`/`check_same_voice_interaction`, `require_admin`/`check_admin`), **`utils/url_check.py`** (`check_url`) →
+- **`utils/checks.py`** (`require_same_voice`/`check_same_voice`/`check_same_voice_interaction`, `require_admin`/`check_admin`/`check_admin_interaction`, Kerne ohne Meldung: `same_voice_allowed`/`admin_allowed`), **`utils/url_check.py`** (`check_url`) →
   [security.md](architecture/security.md); **`utils/files.py`** (`safe_unlink`, `drain_pending_deletes`, `atomic_write_text`), **`utils/tasks.py`** (`spawn` – Hintergrund-Tasks mit gehaltener Referenz und Fehler-Log; `run_on_loop` – Übergabe aus dem Player-Thread an den Event-Loop mit `LOOP_HANDOFF_TIMEOUT`),
   **`utils/text.py`** (`normalize_title`/`parse_time`/`progress_bar`/`link_label` — Kartentitel als Link ohne Emojis, [ADR 0012](adr/0012-now-playing-karte-components-v2.md);
   `clean_title` — entfernt YouTube-Beiwerk wie „(Official Video)“, „[HD]“, „| Official“ aus dem Titel, lässt Live/Remix/feat. stehen. Angewendet an jedem
@@ -134,7 +142,13 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   geloggt und beendet den Prozess mit Code 1, statt still im Task zu verschwinden; `main.py` protokolliert
   nach `bot.run()` `[Shutdown] Bot beendet.` — fehlt die Zeile, hing das Herunterfahren. Deshalb startet
   `start.bat` den Bot per `start` in einem **eigenen** Konsolenfenster: in einer Batch-Datei würde cmd.exe
-  jedes Strg+C abfangen und `Terminate batch job (Y/N)?` fragen.
+  jedes Strg+C abfangen und `Terminate batch job (Y/N)?` fragen. Das Fenster startet minimiert und ohne
+  Fokus (`start /min`, bei `!restart` `_background_startupinfo()` in `cogs/basic.py`).
+- **`utils/online_notice.py`** — `announce_online(bot, channel_id)`: schreibt nach dem Start einmal stumm
+  (`silent=True`) in den Kanal `ONLINE_CHANNEL_ID` (Default leer = aus) — einen zufälligen Spruch aus
+  `data/online_messages.txt` (eine Zeile = ein Spruch, per `to_thread` gelesen), ohne Datei `status.online`. Hintergrund-Task aus dem ersten
+  `on_ready` in `main.py` (Reconnects lösen ihn nicht erneut aus); fehlender Kanal oder fehlende Rechte
+  enden als `[INIT]`-Warnung, der Start läuft weiter.
 - **`views/music_controls.py`** — `MusicControlView`: die Now-Playing-Karte als Components-V2-Layout
   ([ADR 0012](adr/0012-now-playing-karte-components-v2.md)) mit ❌ oben rechts (= `!clear`) und der Zeile
   Zurück / Pause-Fortsetzen (ein Umschalt-Button) / Skip / Autoplay / Loop, ⭐ rechts neben der Dauer-Zeile (Favorit: ☆ = nicht drin, ⭐ = drin, Button immer grau); Buttons spiegeln den Zustand
@@ -149,6 +163,12 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   search result plays immediately, alternatives as buttons (30 s timeout). Stale-Buttons-Fallback nach
   Neustart (`custom_id`-Schema, `StaleControlsFallback`-DynamicItem) → [ADR
   0006](adr/0006-stale-buttons-dynamicitem.md).
+- **`views/playlist_view.py`** — `PlaylistView`: das `!pl`-Menü, zwei Ebenen in einer Nachricht. Übersicht = Auswahlmenü
+  aller Listen + „Queue speichern"/„YouTube-Import"; Detail = Titelliste zum Blättern + Abspielen/Einreihen/Gemischt,
+  Titel-Auswahl mit „Titel entfernen", „Laufender Song", „Song hinzufügen", Umbenennen, Löschen (zweiter Klick bestätigt),
+  Zurück. Keine eigene Logik: Wiedergabe-Aktionen, Song-Suche und Import laufen als `!pl …`-Befehl im Namen des Klickenden
+  (`_run_command`, derselbe Weg wie in `help_view.py`), der Rest über `pl_op_*` mit ephemerer Rückmeldung (Löschen und
+  Umbenennen öffentlich). Nach jeder Aktion `_reload()` von der Platte – die Ansicht ist ein Schnappschuss.
 - **`views/queue_view.py`** — `QueueView`: paginated queue embed with Prev/Next buttons; receives
   `queue_snapshot`, `current_track`, `loop_mode`, `autoplay_next_title` at construction. Footer summiert Dauern **nur aus dem
   Metadaten-Cache** (kein yt_dlp-Lookup); fehlen welche → `≥ Summe (n ohne Angabe)` als Untergrenze. Mit `music_cog`

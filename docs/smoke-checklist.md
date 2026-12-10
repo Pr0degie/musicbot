@@ -63,6 +63,12 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 ## Persistenz & Neustart
 
 - [ ] `!saveq <name>` / `!lists` / `!loadq <name>` → Roundtrip lädt die Queue unverändert
+- [ ] `!pl` → Übersicht mit Auswahlmenü (Playlists, ⭐ Favoriten, 🕘 Letzte Session); Auswahl öffnet in derselben Nachricht die Titelliste; ◀/▶ blättern, ↩ Zurück
+- [ ] Im Menü: ▶ Abspielen ersetzt die Queue und startet sofort (laufender Song endet), ➕ Einreihen hängt an, 🔀 Gemischt spielt in anderer Reihenfolge; bei laufendem Radio übernimmt die Playlist
+- [ ] Im Menü: Titel auswählen → ✖ Titel entfernen (Rückmeldung nur für den Klickenden); ➕ Laufender Song; 🔎 Song hinzufügen (Eingabefenster, URL oder Suche) – Liste aktualisiert sich jeweils
+- [ ] Im Menü: 💾 Queue speichern und 📥 YouTube-Import (Eingabefenster) legen neue Playlists an; ✏️ Umbenennen; 🗑️ Löschen verlangt zweiten Klick („Wirklich löschen?"); mit `ADMIN_ROLE_ID` beides nur für Rolle/Owner
+- [ ] Textweg: `!pl play|shuffle|queue <name>`, `!pl add <name mit leerzeichen> <suche>`, `!pl remove <name> <nr>`, `!pl rename <alt> <neu>`, `!pl delete <name>`; `!pl save play` wird abgelehnt (reserviert)
+- [ ] Menü läuft nach 3 min ab → Buttons verschwinden, Liste bleibt stehen
 - [ ] `!loadq last` → lädt die Queue der letzten Session (`data/last_queue.json`); `!saveq last` wird abgelehnt (reserviert); Start bleibt bewusst mit leerer Queue
 - [ ] `!debug on`/`!debug off` → Terminal wechselt zwischen voller Diagnose und „Wesentliches + Probleme" (in `off` erscheinen Songwechsel/Queue weiter, `[Prefetch]`/`[Progressiv]`/`[Resolve]` nicht); `bot.log` enthält in beiden Modi alles; `!debug` ohne Argument zeigt den Status
 - [ ] Bot-Start mit veraltetem yt-dlp → eine WARNING-Zeile `[yt-dlp] Version … verfügbar` (auch im Quiet-Modus); kein Auto-Update
@@ -70,7 +76,7 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] `!loop`-Zyklus: `None` → `song` → `queue` → `None` (Anzeige + Verhalten am Trackende)
 - [ ] Bot-Neustart → zuletzt gespielte Songs sofort wieder spielfähig (Metadaten-Cache greift, keine Neu-Extraktion nötig)
 - [ ] Buttons einer Now-Playing-Nachricht von **vor** dem Neustart klicken → ephemere Erklärung statt „Interaktion fehlgeschlagen", tote Buttons werden entfernt, V2-Karte wird zur Zeile `🎶 Titel` (ADR 0006)
-- [ ] `!restart` aus laufendem Bot-Fenster → neues Konsolenfenster öffnet sich, altes schließt sich von selbst; `!score`-Zähler haben den Neustart überlebt (ADR 0003/0005)
+- [ ] `!restart` aus laufendem Bot-Fenster → neues Konsolenfenster öffnet sich minimiert in der Taskleiste (kein Fokus-Klau, auch `start.bat`), altes schließt sich von selbst; `!score`-Zähler haben den Neustart überlebt (ADR 0003/0005)
 - [ ] Strg+C im Bot-Fenster: 1× fragt nach, nach 5 s ohne Bestätigung „Abbruch – der Bot läuft weiter"; 2× (innerhalb 5 s) fährt herunter, Fenster schließt sich, `bot.log` endet mit `[Shutdown] Bot beendet.`
 
 ## Progressiver Download & Registry (ADR 0001/0002)
@@ -100,6 +106,9 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] `python tools/logsummary.py` → Zeitleiste des letzten Laufs (Start, Songs, Warnungen, Gateway/Voice); `logs/bot.log` beginnt mit jedem Start frisch, `python tools/logsummary.py logs/bot.log.1` zeigt den vorherigen Lauf
 - [ ] **Move-Schutz** (`MOVE_GUARD=true`, Bot-Rolle mit „Audit-Log anzeigen“): Musik läuft → zweiter Account zieht den Bot in einen anderen Channel → binnen ~2 s zurück, Chat „🔒 Verschieben darf mich nur der Bot-Owner …“, Musik läuft weiter. Owner zieht ihn → er bleibt, `[Move-Schutz] Owner hat mich … verschoben – bleibe`. Zweiter Account tippt `!j` aus anderem Channel → „🔒 Verschieben darf mich nur der Bot-Owner.“, Owner-`!j` klappt
 - [ ] **Rauswurf-Schutz** (`MOVE_GUARD=true`, „Audit-Log anzeigen“): Musik läuft → zweiter Account trennt den Bot (Rechtsklick → *Trennen*) → binnen ~3 s wieder im Channel, Song setzt an der Hörposition fort, Chat „🔒 Rauswerfen darf mich nur der Bot-Owner …“. Owner trennt ihn → bleibt draußen, `[Move-Schutz] Owner hat mich rausgeworfen`. Zweiter Account `!l` → „🔒 Wegschicken darf mich nur der Bot-Owner.“; Owner-`!l` und Auto-Leave gehen ohne Rückkehr
+
+- [ ] **Ton kommt an** ([ADR 0015](adr/0015-davey-unter-0-2-gepinnt.md)): Song läuft und ist hörbar; ein zweiter Zuhörer tritt **während** der Wiedergabe bei bzw. verlässt den Channel und kommt wieder → hört den Song sofort. Stille bei grünem Ring = `davey`-Version in der venv prüfen
+- [ ] **Online-Nachricht** (`ONLINE_CHANNEL_ID` gesetzt): nach `start.bat` und nach `!restart` genau eine stumme Nachricht im Kanal, `[INIT] Online-Nachricht gesendet in #…` im Log; mit `data/online_messages.txt` ein zufälliger Spruch daraus, ohne Datei der Standardtext; ein Gateway-Reconnect löst keine zweite aus
 
 ## Sprachsteuerung (ADR 0011)
 

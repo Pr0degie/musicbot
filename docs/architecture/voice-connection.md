@@ -43,6 +43,11 @@ Added to survive Discord idle-drops.
   13, ein User verlässt den Channel), wenn nicht zugehört wird (`_reader` fehlt) — `connect_voice` nutzt
   deshalb `SafeVoiceRecvClient` mit Prüfung; `tests/test_voice_heal.py` meldet, sobald das Paket den Fehler
   selbst behebt.
+- **Stumm trotz gesundem Zustand** ([ADR 0015](../adr/0015-davey-unter-0-2-gepinnt.md)): Zeigt `/debug` eine laufende
+  Wiedergabe mit lebendem Poller und hört trotzdem niemand etwas, liegt es an der Sprachverschlüsselung (DAVE) — der Bot
+  verschlüsselt mit Schlüsseln, die die Zuhörer nicht haben. Bekannter Auslöser: `davey` ≥ 0.2 zusammen mit discord.py
+  2.7.1. Weder Watchdog noch Reparatur erkennen das; geprüft wird die Paketversion in der venv des Bots
+  (`venv\Scripts\python.exe -m pip list`), `requirements.txt` pinnt `davey==0.1.7`.
 - **Move-Schutz** (`cogs/music_voice_guard.py`, `VoiceGuardMixin`, Flag `MOVE_GUARD`, Default aus — ADR 0004): nur der Owner darf den Bot verschieben.
   `utils/voice.py` merkt sich pro Server den selbst gewählten Channel (`connect_voice`, `move_voice`;
   `disconnect_voice` vergisst ihn — die einzigen Wege, erzwingt `tests/test_voice_guard_move.py`). Landet der Bot

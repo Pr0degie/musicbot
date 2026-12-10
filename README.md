@@ -51,6 +51,11 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 | `!loadq <name>` | Load saved queue |
 | `!loadq last` | Load the queue of the last session |
 | `!lists` | List all saved queues |
+| `!pl` (`!playlist`) | Playlist menu with buttons: pick a playlist, then play, queue, shuffle, add/remove tracks, rename, delete; save the queue or import a YouTube playlist. Favorites and the last session are listed too |
+| `!pl <name>` | Open a playlist directly |
+| `!pl play\|shuffle\|queue <name>` | Play now (replaces the queue), play shuffled, or append to the queue |
+| `!pl save <name>` · `!pl add <name> [url/search]` · `!pl remove <name> <no>` | Save the queue · add the current song (or a URL/search hit) · remove a track |
+| `!pl rename <old> <new>` · `!pl delete <name>` · `!pl import <playlist-url> [name]` | Rename/delete (admin role if set) · store a YouTube playlist without playing it |
 
 **Audio & Radio**
 
@@ -81,7 +86,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 | `!reloadcookies` | Reload `cookies.txt` without restarting |
 | `!listen on\|off` | Voice control on/off (requires `VOICE_CONTROL=true`) |
 | `!debug on\|off` | Terminal output: full diagnostics or essentials only (`bot.log` is always complete) |
-| `!restart` | Restart bot (owner only) — new console window on Windows, in-place on Linux |
+| `!restart` | Restart bot (owner only) — new (minimized) console window on Windows, in-place on Linux |
 
 ---
 
@@ -102,6 +107,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   ├── music_stats.py         # StatsMixin: !score, !stats
 │   ├── music_queue_io.py      # QueuePersistenceMixin: !saveq, !loadq, !lists
 │   ├── music_favorites.py     # FavoritesMixin: !fav, !favs, ⭐ (data/favorites.json)
+│   ├── music_playlists.py     # PlaylistMixin: !playlist / !pl (manage and play saved playlists)
 │   ├── downloader.py          # Downloader: resolve_track phases (file, progressive download or stream)
 │   ├── downloader_ydl.py      # yt_dlp instances (fast YouTube client), cookie mode, extraction
 │   ├── downloader_cache.py    # Metadata cache (data/metadata_cache.json)
@@ -116,6 +122,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 ├── views/
 │   ├── music_controls.py      # Now-playing card + buttons (Back, Pause/Resume, Skip, Autoplay, Loop, Clear, Favorite)
 │   ├── queue_view.py          # Paginated queue view
+│   ├── playlist_view.py       # Playlist menu (!pl): overview + detail with buttons
 │   └── help_view.py           # Paginated !help
 ├── utils/                     # logger (console + logs/bot.log), paths (data/, logs/), files.safe_unlink, i18n.t, voice, text, ffmpeg, checks, …
 ├── tools/
@@ -126,7 +133,8 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   └── de.json                # German strings
 ├── data/                      # Runtime data, created by the bot (not in git)
 │   ├── downloads/             # Audio cache
-│   ├── playlists/             # Saved queues (!saveq / !loadq)
+│   ├── playlists/             # Saved queues / playlists (!saveq, !loadq, !pl)
+│   ├── online_messages.txt    # Optional: your own lines for the online message (one per line)
 │   └── *.json                 # last_queue, metadata_cache, play_counts, favorites
 ├── logs/                      # bot.log (current run) + bot.log.1 … .10 (previous runs)
 └── tests/                     # pytest suite

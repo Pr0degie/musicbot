@@ -55,6 +55,9 @@ Reihenfolge, die am wenigsten Log-Archäologie kostet:
 3. **Hängt etwas?** `py-spy dump --pid <pid>` zeigt alle Thread-Stacks des laufenden Prozesses, ohne ihn
    anzuhalten. Ein `audio-player`-Thread in `time.sleep` heißt: es wird gesendet — kommt trotzdem kein Ton, ist
    die Sprachverbindung tot (→ `poller_dead` in `/debug`).
+4. **Alles gesund und trotzdem kein Ton?** Dann die Paketstände prüfen — in der Umgebung, aus der der Bot läuft
+   (`venv\Scripts\python.exe -m pip list`, nicht das globale Python): ein `davey` ≥ 0.2 neben discord.py 2.7.1
+   verschlüsselt an den Zuhörern vorbei ([ADR 0015](../adr/0015-davey-unter-0-2-gepinnt.md)).
 
 Achtung, Verwechslungsgefahr: `Shard ID None has stopped responding to the gateway` loggt auch der
 **Voice**-Keep-Alive (die Klasse erbt die Meldung). Ohne folgendes `[Gateway] Verbindung getrennt` war es die

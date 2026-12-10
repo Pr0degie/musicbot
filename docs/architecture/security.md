@@ -19,8 +19,8 @@ in Tests) → [ADR 0004](../adr/0004-security-flags-default-altverhalten.md). Di
   jede Schaltfläche der Now-Playing-Karte (zentral in `MusicControlView`), der Rückgängig-Button, die
   Aktionen der `!q`-Ansicht und die Alternativ-Buttons der Suche (`SearchAutoplayView`). Bot nicht in Voice → kein Check.
   Einzelheiten und Randfälle → *REQUIRE_SAME_VOICE im Detail* unten.
-- **`ADMIN_ROLE_ID`** = leer (Default = kein Gating) | Rollen-ID — `!radio delete/rename` und `!listen` (inline
-  `check_admin()`), `!reloadcookies`, `!format` (`require_admin()`) nur für diese Rolle oder den Owner.
+- **`ADMIN_ROLE_ID`** = leer (Default = kein Gating) | Rollen-ID — `!radio delete/rename`, `!pl rename/delete` und `!listen` (inline
+  `check_admin()`; die Menü-Buttons über `check_admin_interaction()`), `!reloadcookies`, `!format` (`require_admin()`) nur für diese Rolle oder den Owner.
 - **`!loadq`** validiert ohne Flag (nur Fehlerpfad geändert): Datei muss Liste von `[url,
   titel]`-String-Paaren sein (`_is_valid_playlist` in `music_queue_io.py`), max. `HARD_PLAYLIST_LIMIT`
   Einträge — sonst i18n-Fehlermeldung statt Traceback. Valide saveq-Dateien laden unverändert.
@@ -50,6 +50,10 @@ Bei Flag aus kehren alle drei zurück, ohne `ctx`/`interaction` anzufassen (kein
 | `!j` | geprüft nur, wenn der Bot schon in einem **anderen** Channel sitzt **und dort jemand zuhört** |
 | `!p`, `!next`, `!baba` | frei, solange sie nur einreihen; geprüft, wenn ein Radio läuft (die Übernahme beendet den Sender) |
 | `!loadq`, `!favs play` | frei – hängen nur an (bei laufendem Radio startet nichts) |
+| `!pl play`, `!pl shuffle` | geprüft – ersetzen die Queue und beenden den laufenden Song |
+| `!pl queue` | wie `!p`: frei, solange es nur einreiht; geprüft, wenn ein Radio läuft |
+| `!pl` (Menü), `!pl save/add/remove/import` | frei – keine Wiedergabe; die Wiedergabe-Buttons des Menüs führen `!pl play/shuffle/queue` als Klicker aus |
+| `!pl rename`, `!pl delete` (Befehl und Menü-Button) | keine Wiedergabe; hängen an `ADMIN_ROLE_ID` (`check_admin` bzw. `check_admin_interaction`) |
 | `!fav`, `!favs remove`, `!saveq`, `!q` (Blättern/Auswahl), `!lists`, `!text`, `!score`, `!stats`, `!help` | frei – keine Wiedergabe |
 | `!help`-Menü | kein eigener Check nötig: führt den Befehl als Klicker durch die normale Pipeline aus |
 | `!listen`, `!format`, `!reloadcookies`, `!restart` | eigene Rechte (`ADMIN_ROLE_ID` bzw. Owner) |

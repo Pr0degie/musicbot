@@ -189,10 +189,12 @@ start.bat
 
 Activates the venv (if present), updates yt-dlp (without internet the bot starts
 with the installed version) and launches `python main.py` in its own
-console window — the `start.bat` window closes immediately. Ctrl+C in the bot
+console window — the `start.bat` window closes immediately. The bot window opens
+minimized in the taskbar and does not take focus, so it never covers a
+fullscreen game. Ctrl+C in the bot
 window is two-stage: press once for the prompt, again within 5 s to shut down
 cleanly (a third press forces the exit). On `!restart` the bot reopens in a new
-console window and the old one closes by itself.
+(again minimized) console window and the old one closes by itself.
 
 **Linux / macOS:**
 
@@ -217,6 +219,12 @@ a red traceback, so seeing one occasionally in `bot.log` is normal.
 If the network connection to Discord drops for a while (or the voice connection
 silently dies), the bot rebuilds the voice connection itself, resumes the song
 at the current position and posts a short note in chat (`🔌 … reconnected`).
+
+**Online message** (`ONLINE_CHANNEL_ID=<channel id>`, off by default): after every start
+(including `!restart`) the bot posts `🟢 I'm online` once in that channel — handy because
+the bot window starts minimized. The message is sent silently (no notification). For your
+own lines create `data/online_messages.txt` (one line = one message, `#` lines are
+comments): every start picks a random one.
 
 **Move guard** (`MOVE_GUARD=true`, off by default): only the bot owner may move the bot
 to another voice channel or kick it out. If anyone else drags or disconnects it, it goes
@@ -244,3 +252,7 @@ would end it. The bot owner is never restricted.
 - While the bot is running, `GET /debug` on the DM-Bridge (default
   `http://127.0.0.1:8765/debug`) returns a state snapshot as JSON — it only
   answers requests from the same machine.
+- **The bot "plays", Discord shows the green ring, but nobody hears anything:**
+  check `venv\Scripts\python.exe -m pip list` — if it lists `davey` 0.2 or newer,
+  the voice encryption does not match discord.py 2.7.1. Run `install.bat` again
+  (`requirements.txt` pins `davey==0.1.7`) and restart the bot.

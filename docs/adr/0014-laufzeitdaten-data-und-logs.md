@@ -21,3 +21,5 @@ Alles, was der Bot zur Laufzeit schreibt, lag direkt im Arbeitsverzeichnis: `bot
 - `main.py` hat Code vor den Imports (ruff `E402` ist für die Datei abgeschaltet, `pyproject.toml`).
 - Tests, die mit `monkeypatch.chdir(tmp_path)` arbeiten, finden die Dateien unter `tmp_path/data/`.
 - Der Umzug ist eine Einmal-Aktion, läuft aber bei jedem Start mit (wenige `exists()`-Aufrufe). Er kann entfallen, sobald keine Installation mit altem Layout mehr existiert.
+
+**Stand 2026-12-10:** `data/online_messages.txt` (Sprüche für die Online-Nachricht, `utils/online_notice.py`) ist die erste Datei in `data/`, die der Nutzer von Hand pflegt statt der Bot. Sie liegt bewusst dort: über `data/` von git ausgeschlossen (die Sprüche gehören nicht ins Repo) und pro Instanz getrennt wie alles andere.

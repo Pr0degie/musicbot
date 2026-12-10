@@ -192,10 +192,13 @@ start.bat
 
 Aktiviert das venv (falls vorhanden), aktualisiert yt-dlp (ohne Internet startet
 der Bot mit der installierten Version) und startet `python main.py` in einem
-eigenen Konsolenfenster — das `start.bat`-Fenster schließt sich sofort. Strg+C
+eigenen Konsolenfenster — das `start.bat`-Fenster schließt sich sofort. Das
+Bot-Fenster startet minimiert in der Taskleiste und bekommt keinen Fokus, legt
+sich also nie über ein Vollbildspiel. Strg+C
 im Bot-Fenster ist zweistufig: einmal drücken fragt nach, ein zweites Mal
 innerhalb von 5 s fährt geordnet herunter (ein drittes bricht hart ab).
-`!restart` öffnet ein neues Konsolenfenster; das alte schließt sich von selbst.
+`!restart` öffnet ein neues (ebenfalls minimiertes) Konsolenfenster; das alte
+schließt sich von selbst.
 
 **Linux / macOS:**
 
@@ -222,6 +225,12 @@ Fällt die Netzverbindung zu Discord länger weg (oder stirbt die Sprachverbindu
 still), baut der Bot die Sprachverbindung selbst neu auf, setzt den Song an der
 aktuellen Stelle fort und schreibt einen kurzen Hinweis in den Chat
 (`🔌 … neu verbunden`).
+
+**Online-Nachricht** (`ONLINE_CHANNEL_ID=<Kanal-ID>`, standardmäßig aus): Nach jedem Start
+(auch nach `!restart`) schreibt der Bot einmal `🟢 Bin online` in diesen Kanal — praktisch,
+weil das Bot-Fenster minimiert startet. Die Nachricht geht stumm raus (keine
+Benachrichtigung). Für eigene Sprüche `data/online_messages.txt` anlegen (eine Zeile = ein
+Spruch, `#`-Zeilen sind Kommentare): bei jedem Start kommt zufällig einer davon.
 
 **Move-Schutz** (`MOVE_GUARD=true`, standardmäßig aus): Nur der Bot-Owner darf den Bot in
 einen anderen Voice-Channel verschieben oder rauswerfen. Zieht ihn jemand anderes weg oder
@@ -250,3 +259,7 @@ Radiosender läuft, denn dann würden sie ihn beenden. Der Bot-Owner ist nie ein
 - Solange der Bot läuft, liefert `GET /debug` an der DM-Bridge (Standard
   `http://127.0.0.1:8765/debug`) einen Zustands-Schnappschuss als JSON — es
   antwortet nur auf Anfragen von derselben Maschine.
+- **Der Bot „spielt", Discord zeigt den grünen Ring, aber niemand hört etwas:**
+  `venv\Scripts\python.exe -m pip list` prüfen — steht dort `davey` 0.2 oder neuer,
+  passt die Sprachverschlüsselung nicht zu discord.py 2.7.1. `install.bat` erneut
+  ausführen (`requirements.txt` pinnt `davey==0.1.7`) und den Bot neu starten.
