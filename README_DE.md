@@ -14,6 +14,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 - Audioformat: `webm` (Standard – YouTubes Opus-Ton, ohne Umwandlung beim Download) oder `mp3`
 - Internet-Radio via direktem Stream
 - Queue-Verwaltung mit Speichern/Laden, Shuffle, Loop-Modus
+- Playlists: speichern, bearbeiten und abspielen über `!pl` — mit Button-Menü, YouTube-Playlist-Import und den gemeinsamen Favoriten
 - Schneller Start: neue Songs laufen nach ~3 s (Wiedergabe beginnt schon während des Downloads); kurze Songs werden gecacht, lange (>20 min) gestreamt
 - Auto-Leave: Bot verlässt den Voice-Channel wenn alle User weg sind oder nach 2 h Inaktivität
 - Voice-Stabilität: Reconnect-Watchdog setzt die Wiedergabe nach Discord-Abbrüchen (Code 1006) fort; nach einem Netzabbruch baut der Bot die Sprachverbindung selbst neu auf und schreibt einen Hinweis in den Chat

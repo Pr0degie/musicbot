@@ -17,11 +17,12 @@ LANGUAGE = os.getenv("LANGUAGE", "en")
 # DM-Bridge: kleiner HTTP-Server, über den DM-Bot (das "Ohr+Hirn") diesem Bot
 # fertige Audiodateien zum Abspielen schickt. Localhost (Default) = Pfad-Modus
 # (gemeinsame Platte). Für getrennte Maschinen DM_BRIDGE_HOST auf die Tailscale-/
-# LAN-IP (oder 0.0.0.0) setzen; dann kommen die WAV-Bytes übers Netz (ADR 010).
+# LAN-IP (oder 0.0.0.0) setzen; dann kommen die WAV-Bytes übers Netz
+# (Entscheidung 010 im DM-Bot-Repo).
 DM_BRIDGE_HOST = os.getenv("DM_BRIDGE_HOST", "127.0.0.1")
 DM_BRIDGE_PORT = int(os.getenv("DM_BRIDGE_PORT", "8765"))
-# Shared Secret, nur nötig wenn nicht-localhost gebunden (Byte-Modus). Muss mit
-# DMbots DM_BRIDGE_SECRET übereinstimmen. Leer + 127.0.0.1 = klassischer Pfad-Modus.
+# Shared Secret, nur nötig wenn nicht-localhost gebunden (Byte-Modus). Muss mit dem
+# DM_BRIDGE_SECRET des DM-Bots übereinstimmen. Leer + 127.0.0.1 = klassischer Pfad-Modus.
 DM_BRIDGE_SECRET = os.getenv("DM_BRIDGE_SECRET", "")
 
 
@@ -80,8 +81,8 @@ REQUIRE_SAME_VOICE = _parse_bool(os.getenv("REQUIRE_SAME_VOICE", "false"))
 # false (Default) = heutiges Verhalten (ADR 0004).
 MOVE_GUARD = _parse_bool(os.getenv("MOVE_GUARD", "false"))
 
-# Wenn gesetzt: !radio delete/rename, !pl rename/delete, !reloadcookies und !format nur
-# für Mitglieder dieser Rolle ODER den Bot-Owner. 0/leer (Default) = kein Gating.
+# Wenn gesetzt: !radio delete/rename, !pl rename/delete, !reloadcookies, !format und !listen
+# nur für Mitglieder dieser Rolle ODER den Bot-Owner. 0/leer (Default) = kein Gating.
 ADMIN_ROLE_ID = _parse_role_id(os.getenv("ADMIN_ROLE_ID", ""))
 
 # Wenn gesetzt (Discord-Kanal-ID): nach jedem Start schreibt der Bot dort einmal
@@ -136,7 +137,7 @@ VOICE_OWN_LISTEN = _parse_bool(os.getenv("VOICE_OWN_LISTEN", "false"))
 # wäre doppelte Arbeit und doppelter VRAM. 0/leer = keine Weiche.
 DM_BOT_USER_ID = _parse_user_id(os.getenv("DM_BOT_USER_ID", ""))
 
-# Weckwörter. Müssen mit Bot Bs Liste übereinstimmen – driften sie
+# Weckwörter. Müssen mit der Liste des DM-Bots übereinstimmen – driften sie
 # auseinander, reagiert der Bot einfach nicht mehr und niemand weiß warum.
 VOICE_WAKE_WORDS = _parse_csv(os.getenv("VOICE_WAKE_WORDS", ""), WAKE_DEFAULTS)
 

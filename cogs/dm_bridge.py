@@ -203,7 +203,7 @@ class DMBridge(commands.Cog):
     async def _handle_speak(self, request):
         """Spielt eine vom DM-Bot gelieferte Audiodatei im Voice-Channel ab.
 
-        Zwei Transporte (ADR 010):
+        Zwei Transporte (Entscheidung 010 im DM-Bot-Repo):
         - JSON ``{"path","guild_id?"}`` → **Pfad-Modus** (gemeinsame Platte, localhost).
         - Body mit ``Content-Type: audio/wav`` → **Byte-Modus**: die WAV-Bytes werden hier in
           den eigenen Temp-Ordner geschrieben, abgespielt und gelöscht (getrennte Maschinen).

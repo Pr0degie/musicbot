@@ -14,6 +14,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 - Audio format: `webm` (default — YouTube's Opus audio, no conversion on download) or `mp3`
 - Internet radio via direct stream
 - Queue management with save/load, shuffle and loop mode
+- Playlists: save, edit and play them via `!pl` — with a button menu, YouTube playlist import and the shared favorites
 - Fast start: new songs play after ~3 s (playback begins while downloading); short songs are cached, long songs (>20 min) are streamed
 - Auto-leave: bot leaves voice when all users go, or after 2 h of inactivity
 - Voice stability: reconnect watchdog recovers playback after Discord drops (code 1006); after a network outage the bot rebuilds the voice connection itself and posts a note in chat

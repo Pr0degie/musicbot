@@ -10,7 +10,7 @@ Verhalten, das man Zeile für Zeile nachlesen kann.
 import re
 from dataclasses import dataclass
 
-# Muss mit Bot Bs Weckwortliste übereinstimmen – driften sie auseinander,
+# Muss mit der Weckwortliste des DM-Bots übereinstimmen – driften sie auseinander,
 # reagiert der Bot einfach nicht mehr und niemand weiß warum.
 WAKE_DEFAULTS = ("yo bot", "jo bot", "yobot", "ey bot", "hey bot")
 

@@ -140,7 +140,7 @@ class VoiceListen(commands.Cog):
         member = self._resolve_member(uid, guild_id)
         if member is None:
             return _ignoriert("unknown_user")
-        # Andere Bots nie: sonst gäbe Bot Bs eigene Sprachausgabe Befehle.
+        # Andere Bots nie: sonst gäbe die Sprachausgabe des DM-Bots Befehle.
         if member.bot:
             return _ignoriert("user_blocked")
 

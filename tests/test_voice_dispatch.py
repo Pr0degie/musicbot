@@ -152,8 +152,8 @@ def test_gesperrte_user_werden_ignoriert(cog, member, monkeypatch):
 
 
 def test_andere_bots_werden_ignoriert(cog):
-    """Sonst könnte Bot Bs eigene Sprachausgabe dem Musikbot Befehle geben."""
-    bot_member = FakeMember(uid=999, name="BotB", bot=True)
+    """Sonst könnte die Sprachausgabe des DM-Bots dem Musikbot Befehle geben."""
+    bot_member = FakeMember(uid=999, name="DMBot", bot=True)
     cog._resolve_member = lambda uid, gid=None: bot_member
     ergebnis = run(cog.handle_text("Yo Bot, spiel mal Sandstorm.", user_id=999, source="bridge"))
 

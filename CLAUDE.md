@@ -59,5 +59,5 @@ Modul-Übersicht und Themen-Dateien → [`docs/architecture.md`](docs/architectu
 `downloader_cache.py` (Metadaten-Cache) / `downloader_prefetch.py` / `downloader_cleanup.py` /
 `downloader_progressive.py` (In-Flight-Registry, progressiver Download), `cogs/music.py` + Mixins `music_playback.py`
 (`play_next`-Kern, erbt `music_track_end.py` / `music_enqueue.py` / `music_prefetch.py`) / `music_voice_ui.py`
-(Voice-Lifecycle, Reparatur, Watchdog) / `music_radio.py` / `music_stats.py` / `music_queue_io.py` / `music_favorites.py` / `music_playlists.py` (`!pl`, Menü in `views/playlist_view.py`) → [ADR 0009](docs/adr/0009-music-cog-mixin-zerlegung.md).
+(Voice-Lifecycle, Reparatur, Watchdog) / `music_voice_guard.py` (Move-Schutz) / `music_radio.py` / `music_stats.py` / `music_queue_io.py` / `music_favorites.py` / `music_playlists.py` (`!pl`, Menü in `views/playlist_view.py`) → [ADR 0009](docs/adr/0009-music-cog-mixin-zerlegung.md).
 `cogs/dm_bridge.py` = HTTP-Server für den DM-Bot (`/speak`, `/command`, `/health`, `/debug`) → [ADR 0008](docs/adr/0008-dm-bridge-blocking-speak-ohne-callback.md).
