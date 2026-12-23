@@ -4,7 +4,7 @@ Schritt-für-Schritt-Anleitung für den ersten Praxistest von
 „yo bot, spiel mal …". Technischer Hintergrund →
 [ADR 0011](adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md).
 
-**Stand:** Der Code ist gebaut und automatisiert getestet (577 Tests).
+**Stand:** Der Code ist gebaut und automatisiert getestet (1074 Tests).
 Ungetestet ist bisher nur der echte Audio-Empfang aus einem laufenden
 Voice-Channel — genau dafür ist diese Liste da.
 
@@ -138,7 +138,7 @@ unabhängig vom Terminal-Modus). Alternativ `!debug on` für mehr im Terminal.
 - **Der DM-Bot kann noch nichts schicken.** Damit gesprochene Wünsche *über
   ihn* laufen (statt über das eigene Modell), muss in seinem Repo bei „yo bot"
   im Transkript ein `POST /command` abgesetzt werden — Payload und Auth stehen
-  in [ADR 0011](adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md). Solange
+  in `cogs/dm_bridge.py` (`_handle_command`, `_secret_ok`). Solange
   das fehlt, hört der Musikbot immer selbst zu, wenn er allein im Channel ist.
 - **Weckwörter müssen in beiden Repos gleich sein.** Ändere `VOICE_WAKE_WORDS`
   nie nur auf einer Seite, sonst reagiert der Bot einfach nicht mehr.
