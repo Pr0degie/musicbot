@@ -90,7 +90,13 @@ _BG_COLOR = "#0a0f2c"
 
 
 def _init_terminal():
-    """Aktiviert ANSI-Verarbeitung (Windows) und setzt den Hintergrund via OSC 11."""
+    """Aktiviert ANSI-Verarbeitung und schaltet QuickEdit ab (Windows), setzt
+    den Hintergrund via OSC 11.
+
+    QuickEdit: ein Klick ins Konsolenfenster startet den Markiermodus
+    ("Auswählen …" im Titel) und Windows hält jede Ausgabe an. Die nächste
+    Log-Zeile blockiert dann den Event-Loop – der Bot reagiert auf nichts mehr.
+    """
     if sys.platform == "win32":
         try:
             import ctypes
@@ -102,6 +108,13 @@ def _init_terminal():
                 mode = ctypes.c_uint32()
                 if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
                     kernel32.SetConsoleMode(handle, mode.value | _ENABLE_VT)
+
+            _QUICK_EDIT = 0x0040      # ENABLE_QUICK_EDIT_MODE
+            _EXTENDED_FLAGS = 0x0080  # ohne dieses Flag ignoriert Windows die Änderung
+            handle = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE
+            mode = ctypes.c_uint32()
+            if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+                kernel32.SetConsoleMode(handle, (mode.value | _EXTENDED_FLAGS) & ~_QUICK_EDIT)
         except Exception:
             pass
     # OSC 11 ; <farbe> BEL → Default-Hintergrund des Terminals setzen.
