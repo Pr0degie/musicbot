@@ -16,6 +16,10 @@ from utils.logger import logger
 _KASKADE = (("cuda", "float16"), ("cuda", "int8_float16"))
 _CPU_VERSUCH = ("cpu", "int8")
 
+# Unsichere Segmente verwerfen: auf Rauschen erfindet Whisper sonst Sätze.
+NO_SPEECH_MAX = 0.7
+LOGPROB_MIN = -1.0
+
 
 def ensure_cuda_dlls() -> None:
     """Registriert die CUDA-DLLs aus den nvidia-*-Wheels (nur Windows).
@@ -82,17 +86,18 @@ def load_model(size: str, device: str = "cuda", compute_type: str = "float16",
 def transcribe(model, audio, *, language="de", initial_prompt=None) -> str:
     """Transkribiert 16-kHz-Mono-float32. Blockierend – in to_thread aufrufen.
 
-    beam_size=1 kostet den letzten Prozentpunkt Genauigkeit und spart spürbar
-    Latenz. condition_on_previous_text=False, weil Whisper sonst
-    Halluzinationen von Segment zu Segment mitschleppt.
+    beam_size=5 wie im DM-Bot (`dmbot/stt/transcriber.py`), ebenso die Grenzen,
+    ab denen ein Segment als erfunden gilt. condition_on_previous_text=False,
+    weil Whisper sonst Halluzinationen von Segment zu Segment mitschleppt.
     """
     segmente, _info = model.transcribe(
         audio,
         language=language,
-        beam_size=1,
+        beam_size=5,
         vad_filter=True,
         condition_on_previous_text=False,
         temperature=0.0,
         initial_prompt=initial_prompt,
     )
-    return " ".join(s.text.strip() for s in segmente).strip()
+    return " ".join(s.text.strip() for s in segmente
+                    if s.no_speech_prob <= NO_SPEECH_MAX and s.avg_logprob >= LOGPROB_MIN).strip()

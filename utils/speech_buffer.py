@@ -20,6 +20,9 @@ from utils.pcm import BYTES_PRO_FRAME, SAMPLE_RATE
 
 _BYTES_PRO_MS = SAMPLE_RATE * BYTES_PRO_FRAME / 1000.0
 
+# Ab dieser Paketlücke wird Stille eingefügt. Darunter ist es Netz-Jitter.
+PAUSE_AB_MS = 100
+
 
 class SpeakerBuffers:
     def __init__(self, *, silence_ms=800, min_ms=700, max_ms=12000, max_speakers=8):
@@ -28,21 +31,30 @@ class SpeakerBuffers:
         self.max_bytes = int(max_ms * _BYTES_PRO_MS)
         self.max_speakers = max_speakers
         self._lock = threading.Lock()
-        # user_id -> [bytearray, letztes_paket_zeitpunkt, start_zeitpunkt]
+        # user_id -> [bytearray, letztes_paket_zeitpunkt, start_zeitpunkt, sprach_bytes]
         self._puffer = {}
 
     def add(self, user_id: int, pcm: bytes, now: float) -> bool:
-        """Hängt Audio an. False, wenn der Sprecher-Deckel erreicht ist."""
+        """Hängt Audio an. False, wenn der Sprecher-Deckel erreicht ist.
+
+        In Sprechpausen schickt Discord nichts. Die Lücke wird als Stille
+        nachgetragen – sonst klebten die Wörter davor und danach aneinander,
+        und Whisper versteht sie schlechter."""
         with self._lock:
             eintrag = self._puffer.get(user_id)
             if eintrag is None:
                 if len(self._puffer) >= self.max_speakers:
                     return False
-                eintrag = [bytearray(), now, now]
+                eintrag = [bytearray(), now, now, 0]
                 self._puffer[user_id] = eintrag
+            else:
+                pause_ms = (now - eintrag[1]) * 1000.0 - len(pcm) / _BYTES_PRO_MS
+                if pause_ms >= PAUSE_AB_MS:
+                    eintrag[0].extend(bytes(int(pause_ms) * int(_BYTES_PRO_MS)))
 
             eintrag[0].extend(pcm)
             eintrag[1] = now
+            eintrag[3] += len(pcm)
             # Speicherriegel: vorne abschneiden, das Neueste zählt.
             ueberhang = len(eintrag[0]) - self.max_bytes
             if ueberhang > 0:
@@ -59,14 +71,14 @@ class SpeakerBuffers:
         fertig = []
         with self._lock:
             for user_id in list(self._puffer):
-                daten, zuletzt, begonnen = self._puffer[user_id]
+                daten, zuletzt, begonnen, sprache = self._puffer[user_id]
                 still = (now - zuletzt) >= self.silence
                 zu_lang = (now - begonnen) >= (self.max_bytes / _BYTES_PRO_MS / 1000.0)
                 if not (still or zu_lang):
                     continue
 
                 del self._puffer[user_id]
-                if len(daten) >= self.min_bytes:
+                if sprache >= self.min_bytes:   # eingefügte Pausen zählen nicht
                     fertig.append((user_id, bytes(daten)))
         return fertig
 

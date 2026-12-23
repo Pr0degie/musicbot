@@ -50,6 +50,28 @@ def test_weiteres_paket_verlaengert_das_segment(puffer):
     assert len(puffer.due(now=1.4)) == 1
 
 
+def test_sprechpause_bleibt_als_stille_erhalten(puffer):
+    """Discord schickt in Pausen nichts; ohne Auffüllen klebten die Wörter aneinander."""
+    puffer.add(1, paket(500), now=0.5)
+    puffer.add(1, paket(500), now=1.5)     # 500 ms Pause, dann 500 ms Sprache
+    [(_, pcm)] = puffer.due(now=2.4)
+    assert len(pcm) == len(paket(1500))
+    assert pcm[len(paket(500)):len(paket(1000))] == bytes(len(paket(500)))
+
+
+def test_netz_jitter_fuegt_keine_stille_ein(puffer):
+    for i in range(50):
+        puffer.add(1, paket(20), now=i * 0.02 + (0.06 if i % 5 == 0 else 0))
+    [(_, pcm)] = puffer.due(now=3.0)
+    assert len(pcm) == 50 * len(paket(20))
+
+
+def test_eingefuegte_pause_zaehlt_nicht_als_sprache(puffer):
+    puffer.add(1, paket(100), now=0.0)
+    puffer.add(1, paket(100), now=0.75)
+    assert puffer.due(now=2.0) == []
+
+
 # --- Zu kurz, zu lang -------------------------------------------------------
 
 def test_zu_kurzes_segment_wird_verworfen(puffer):

@@ -18,8 +18,10 @@ KANAELE = 2
 BYTES_PRO_SAMPLE = 2
 BYTES_PRO_FRAME = KANAELE * BYTES_PRO_SAMPLE
 
-# 48000 / 16000 = exakt 3 – deshalb genügt Mittelung über je drei Samples.
+# 48000 / 16000 = exakt 3 – nach dem Tiefpass genügt jedes dritte Sample.
 DEZIMIERUNG = 3
+_FILTER_HALB = 48          # Filterlänge je Seite in Samples (1 ms)
+_GRENZFREQUENZ = 7400.0    # knapp unter 8 kHz, der Hälfte der Zielrate
 
 _VOLLAUSSCHLAG = 32768.0
 
@@ -33,8 +35,9 @@ def pcm48_stereo_to_f32_16k(data: bytes) -> "np.ndarray":
     """48 kHz Stereo-PCM → 16 kHz Mono float32, wie Whisper es erwartet.
 
     Unvollständige Frames am Ende (ein halb angekommenes Paket) werden
-    abgeschnitten statt zu werfen. Die Mittelung über drei Samples ersetzt
-    einen echten Tiefpass – für Sprache völlig ausreichend.
+    abgeschnitten statt zu werfen. Der Tiefpass davor muss sein: ohne ihn
+    spiegeln sich Zischlaute (s, sch, z) in den hörbaren Bereich, und Whisper
+    versteht schlechter. Kostet bis ~50 ms, gehört also in einen Thread.
     """
     import numpy as np
 
@@ -52,16 +55,27 @@ def pcm48_stereo_to_f32_16k(data: bytes) -> "np.ndarray":
     mono = mono[: mono.size - (mono.size % DEZIMIERUNG)]
     if mono.size == 0:
         return np.zeros(0, dtype=np.float32)
-    schmal = mono.reshape(-1, DEZIMIERUNG).mean(axis=1)
+    n = np.arange(-_FILTER_HALB, _FILTER_HALB + 1)
+    kern = np.sinc(2 * _GRENZFREQUENZ / SAMPLE_RATE * n) * np.hamming(n.size)
+    kern /= kern.sum()
+    glatt = np.convolve(np.pad(mono, _FILTER_HALB, mode="edge"), kern, mode="valid")
+    schmal = glatt[DEZIMIERUNG // 2::DEZIMIERUNG]
 
-    return (schmal / _VOLLAUSSCHLAG).astype(np.float32)
+    return np.clip(schmal / _VOLLAUSSCHLAG, -1.0, 1.0).astype(np.float32)
+
+
+def lautester_abschnitt_dbfs(data: bytes, ms: int = 300) -> float:
+    """Pegel des lautesten Abschnitts – billiges Rauschgate, bevor die GPU bemüht wird.
+
+    Bewusst nicht der Mittelwert über alles: Pausen ziehen ihn herunter, und
+    ein leise gesprochener Satz mit Pausen fiele als Rauschen durch.
+    """
+    schritt = SAMPLE_RATE * ms // 1000 * BYTES_PRO_FRAME
+    return max((rms_dbfs(data[i:i + schritt]) for i in range(0, len(data), schritt)), default=-120.0)
 
 
 def rms_dbfs(data: bytes) -> float:
-    """Pegel in dBFS – billiges Rauschgate, bevor die GPU bemüht wird.
-
-    Spart Transkriptionen von Tastaturklicks und Lüftergeräuschen.
-    """
+    """Mittlerer Pegel in dBFS."""
     import numpy as np
 
     roh = np.frombuffer(data[: len(data) - (len(data) % BYTES_PRO_SAMPLE)], dtype="<i2")
