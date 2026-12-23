@@ -134,6 +134,7 @@ class RadioMixin:
 
         self.radio_stream_url = url
         self.radio_station_name = name
+        self._radio_ctx = ctx   # für das Fortsetzen nach der DM-Sprachausgabe (ADR 0016)
         self.is_radio = True
         self.is_playing = True
         self.current_track = (url, name, 0)
@@ -194,6 +195,9 @@ class RadioMixin:
             if vc is None:
                 # Während des awaits oben getrennt (!l, Rauswurf, Auto-Leave).
                 raise discord.ClientException("Not connected to voice.")
+            if self._radio_session is not token:
+                # Während des awaits oben beendet (z. B. von der DM-Bridge).
+                raise discord.ClientException("Radio session ended.")
             if vc.is_paused():
                 self._discard_paused_player(vc)
             vc.play(source, after=after_radio)

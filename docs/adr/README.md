@@ -17,3 +17,4 @@ Rückwirkend angelegt am 2026-07-12 (Datierung aus dem git log der zugehörigen 
 - [0013](0013-schneller-youtube-client-visionos.md) — Schneller YouTube-Client `visionos` statt TV-Client (keine Sperrfrist)
 - [0014](0014-laufzeitdaten-data-und-logs.md) — Laufzeitdaten in `data/` und `logs/`, relativ zum Arbeitsverzeichnis
 - [0015](0015-davey-unter-0-2-gepinnt.md) — `davey` unter 0.2 gepinnt (0.2.0 + discord.py 2.7.1 = grüner Ring, kein Ton)
+- [0016](0016-musik-nach-dm-sprachausgabe-fortsetzen.md) — Musik nach der DM-Sprachausgabe an der Hörposition fortsetzen

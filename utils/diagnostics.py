@@ -85,6 +85,8 @@ def snapshot(bot) -> dict:
         "bot": str(bot.user),
         "gateway_latency_ms": _ms(bot.latency),
         "dm_speaking": getattr(bot, "dm_speaking", False),
+        # Musik wartet auf die Ruhezeit nach der DM-Sprachausgabe (ADR 0016)
+        "music_held": getattr(music, "_dm_hold", None) is not None,
         "voice_clients": [_voice_client_state(vc) for vc in bot.voice_clients],
         "music": _music_state(music, now) if music else None,
         "voice_listen": _listen_state(listen) if listen else None,

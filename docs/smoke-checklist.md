@@ -110,6 +110,14 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] **Ton kommt an** ([ADR 0015](adr/0015-davey-unter-0-2-gepinnt.md)): Song läuft und ist hörbar; ein zweiter Zuhörer tritt **während** der Wiedergabe bei bzw. verlässt den Channel und kommt wieder → hört den Song sofort. Stille bei grünem Ring = `davey`-Version in der venv prüfen
 - [ ] **Online-Nachricht** (`ONLINE_CHANNEL_ID` gesetzt): nach `start.bat` und nach `!restart` genau eine stumme Nachricht im Kanal, `[INIT] Online-Nachricht gesendet in #…` im Log; mit `data/online_messages.txt` ein zufälliger Spruch daraus, ohne Datei der Standardtext; ein Gateway-Reconnect löst keine zweite aus
 
+## Musik und DM-Bot (ADR 0016)
+
+- [ ] Song läuft, DM-Bot spricht mehrere Sätze → Musik stoppt, bleibt zwischen den Sätzen still und setzt ~5 s nach dem letzten an der Hörposition fort (`[DMBridge] … angehalten` / `Musik geht weiter`). Spielt sie zwischen den Sätzen an: `DM_RESUME_SECONDS` erhöhen
+- [ ] Der DM-Bot läuft dabei normal weiter (keine Timeouts, nächster Satz kommt direkt)
+- [ ] Song mit `!x` pausiert, DM-Bot spricht → bleibt still; `!resume` setzt an der Position fort
+- [ ] Radio läuft, DM-Bot spricht → Sender startet danach neu, ohne Reconnect-Meldung
+- [ ] `!stop` in den Sekunden nach der Sprachausgabe → es bleibt still
+
 ## Sprachsteuerung (ADR 0011)
 
 Voraussetzung: `VOICE_CONTROL=true` in der `.env`, Bot neu gestartet.

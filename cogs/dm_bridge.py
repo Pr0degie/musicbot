@@ -320,11 +320,16 @@ class DMBridge(commands.Cog):
         # bevor wir unsere WAV starten → "Already playing audio.". Das Flag lässt play_next bei
         # Aktivierung sofort aussteigen. finally: nie hängen lassen, sonst läuft nie wieder Musik.
         self.bot.dm_speaking = True
+        music = self.bot.get_cog("MusicCommands")
         try:
-            # Im DM-Modus soll keine Musik parallel laufen. Falls doch etwas spielt
-            # oder pausiert ist, wird es gestoppt (DM-Session läuft mit leerer Queue).
-            if vc.is_playing() or vc.is_paused():
-                stop_playback(vc)
+            # Im DM-Modus soll keine Musik parallel laufen. Der Music-Cog merkt sich, was
+            # läuft, und stoppt es; dm_speech_end unten setzt es nach der Ruhezeit fort (ADR 0016).
+            active = vc.is_playing() or vc.is_paused()
+            if music is not None:
+                music.dm_speech_begin(vc)
+            if active:
+                if vc.is_playing() or vc.is_paused():   # gehört nicht zum Music-Cog
+                    stop_playback(vc)
                 await asyncio.sleep(0.2)  # Event-Loop-Fenster: das unterdrückte play_next läuft hier
 
             done = asyncio.Event()
@@ -340,6 +345,8 @@ class DMBridge(commands.Cog):
             await done.wait()
         finally:
             self.bot.dm_speaking = False
+            if music is not None:
+                music.dm_speech_end()   # startet nur einen Timer – die Antwort wartet nicht darauf
 
     # -------------------------------------------------------------- Befehle
 

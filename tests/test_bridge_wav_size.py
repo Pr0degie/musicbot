@@ -44,6 +44,7 @@ def test_speak_bytes_nimmt_wav_ueber_1_mib(monkeypatch, tmp_path):
         vc = _FakeVoiceClient()
         bot = types.SimpleNamespace(
             loop=asyncio.get_running_loop(), voice_clients=[vc], dm_speaking=False, user="TestBot",
+            get_cog=lambda name: None,
         )
         cog = DMBridge(bot)
         await cog.cog_load()

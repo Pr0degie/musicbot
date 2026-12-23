@@ -27,6 +27,8 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
   echtes `Member`; DM-Bot im Channel → kein eigenes Sprachmodell → [ADR 0011](docs/adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md).
 - Track-Ende (`_on_track_end`): Marker-Reset **nach** dem Progressive-Resume-Schritt → [playback.md](docs/architecture/playback.md).
 - Track-Zustand komplett vor `vc.play()`, nach jedem Post-Play-await `_track_generation` prüfen → [ADR 0007](docs/adr/0007-track-zustand-vor-play-generationszaehler.md).
+- Musik während und nach `/speak`: nur `cogs/music_dm_resume.py` hält an und setzt fort (`_dm_hold` sperrt `play_next`); `/speak`
+  blockiert unverändert, das Fortsetzen startet erst nach der Antwort → [ADR 0016](docs/adr/0016-musik-nach-dm-sprachausgabe-fortsetzen.md).
 - Wachsende Dateien transkodieren, nie `codec=copy` → [ADR 0001](docs/adr/0001-progressiver-download-statt-cdn-stream.md).
 - Now-Playing-Karte nur beim aktuellen Song; Altes via `_retire_np_message` zur Textzeile (übersprungene Karte
   `_skipped_np_msg` wird dort gelöscht), nie leer editieren. Karte ist
@@ -59,6 +61,6 @@ Modul-Übersicht und Themen-Dateien → [`docs/architecture.md`](docs/architectu
 (`resolve_track`-Phasen) + Mixins `downloader_ydl.py` (yt_dlp-Instanzen, Cookies, Extraktion) /
 `downloader_cache.py` (Metadaten-Cache) / `downloader_prefetch.py` / `downloader_cleanup.py` /
 `downloader_progressive.py` (In-Flight-Registry, progressiver Download), `cogs/music.py` + Mixins `music_playback.py`
-(`play_next`-Kern, erbt `music_track_end.py` / `music_enqueue.py` / `music_prefetch.py`) / `music_voice_ui.py`
+(`play_next`-Kern, erbt `music_track_end.py` / `music_enqueue.py` / `music_prefetch.py` / `music_dm_resume.py`) / `music_voice_ui.py`
 (Voice-Lifecycle, Reparatur, Watchdog) / `music_voice_guard.py` (Move-Schutz) / `music_radio.py` / `music_stats.py` / `music_queue_io.py` / `music_favorites.py` / `music_playlists.py` (`!pl`, Menü in `views/playlist_view.py`) → [ADR 0009](docs/adr/0009-music-cog-mixin-zerlegung.md).
 `cogs/dm_bridge.py` = HTTP-Server für den DM-Bot (`/speak`, `/command`, `/health`, `/debug`) → [ADR 0008](docs/adr/0008-dm-bridge-blocking-speak-ohne-callback.md).

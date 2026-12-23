@@ -26,6 +26,18 @@ DM_BRIDGE_PORT = int(os.getenv("DM_BRIDGE_PORT", "8765"))
 DM_BRIDGE_SECRET = os.getenv("DM_BRIDGE_SECRET", "")
 
 
+def _parse_int_bounded(value, lo: int, hi: int, default: int) -> int:
+    """Ganzzahl innerhalb der Grenzen; sonst Default."""
+    v = str(value or "").strip()
+    return int(v) if v.isdigit() and lo <= int(v) <= hi else default
+
+
+# Unterbricht der DM-Bot laufende Musik, geht sie weiter, sobald so viele Sekunden
+# lang kein weiteres /speak kam (ADR 0016). Der DM-Bot schickt jeden Satz einzeln:
+# zu klein, und die Musik spielt zwischen zwei Sätzen kurz an.
+DM_RESUME_SECONDS = _parse_int_bounded(os.getenv("DM_RESUME_SECONDS", ""), 1, 600, 5)
+
+
 def _parse_log_mode(value) -> str:
     """"quiet" | "debug" – alles andere (auch leer) fällt auf "quiet" zurück."""
     v = (value or "").strip().lower()
@@ -150,12 +162,6 @@ def _parse_choice(value, erlaubt: set, default: str) -> str:
     """Whitelist-Auswahl; alles Unbekannte → Default."""
     v = str(value or "").strip().lower()
     return v if v in erlaubt else default
-
-
-def _parse_int_bounded(value, lo: int, hi: int, default: int) -> int:
-    """Ganzzahl innerhalb der Grenzen; sonst Default."""
-    v = str(value or "").strip()
-    return int(v) if v.isdigit() and lo <= int(v) <= hi else default
 
 
 # Whisper-Modell für das eigene Zuhören. medium teilt sich den Cache mit dem

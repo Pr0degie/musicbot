@@ -16,3 +16,5 @@ Ein separater DM-Bot (AI dungeon master) soll diesen Bot über HTTP sprechen las
 
 - The `bot.dm_speaking` flag tells the music cog it doesn't own the voice client right now: `play_next()` checks it and exits early so the `after_playing` callback can't restart music mid-DM-speech.
 - Transportmodi, Auth und Endpoints → `docs/architecture.md` → *Cogs & Module* (`cogs/dm_bridge.py`).
+
+**Stand 2026-12-23:** Was nach der Sprachausgabe mit der gestoppten Musik passiert, regelt [ADR 0016](0016-musik-nach-dm-sprachausgabe-fortsetzen.md). Blockieren und Antwort von `/speak` sind davon unberührt.

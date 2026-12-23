@@ -30,7 +30,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
     `_build_np_view`, `_schedule_background_work`, `_skip_broken_track` → [playback.md](architecture/playback.md)),
     `_stop_for_advance`. Zwei Helfer für alle Mixins der Cog: `_start_or_prefetch` (nach dem Einreihen starten
     oder vorladen) und `_wait_playback_done` (auf das Ende des vorherigen Players warten, `False` bei Timeout).
-    Erbt die drei Mixins darunter; `MusicCommands` bindet nur `PlaybackMixin` ein.
+    Erbt die vier Mixins darunter; `MusicCommands` bindet nur `PlaybackMixin` ein.
   - **`cogs/music_track_end.py`** — `TrackEndMixin`: `_make_after_playing(run)` (Thread-Callback, der die
     Track-Ende-Logik per `utils.tasks.run_on_loop` auf den Event-Loop reicht), `_on_track_end` (die Logik in benannten
     Schritten) und das Wertobjekt `TrackRun`.
@@ -43,6 +43,8 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   - **`cogs/music_prefetch.py`** — `PrefetchMixin`: stößt das Vorladen an (`_prefetch_upcoming`, `_kick_prefetch`,
     `_restart_prefetch`, `_prefetch_autoplay`, `_kick_autoplay_prefetch` beim Einschalten mitten im Song) und nimmt den Autoplay-Song wieder aus der Queue
     (`_evict_autoplay_song`). Geladen wird im Downloader.
+  - **`cogs/music_dm_resume.py`** — `DmResumeMixin`: hält die Musik während der Sprachausgabe der DM-Bridge an und setzt sie
+    nach `DM_RESUME_SECONDS` Ruhe fort (`dm_speech_begin`/`dm_speech_end`, `_dm_hold`) → [ADR 0016](adr/0016-musik-nach-dm-sprachausgabe-fortsetzen.md)
   - **`cogs/music_voice_ui.py`** — `VoiceLifecycleMixin`: Auto-/Idle-Leave, `_voice_watchdog` (auch toter
     Voice-Poller), Voice-Reparatur nach Gateway-Abbruch (`on_socket_raw_receive`/`on_disconnect`/`on_resumed`/
     `on_ready` → `_heal_voice`/`_heal_one`, `GATEWAY_ZOMBIE_SECONDS`, danach Chat-Hinweis `status.voice_rebuilt(_track)`) →
@@ -103,7 +105,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   playback). Non-loopback requests must pass the secret in the `X-DM-Secret` header (`_secret_ok` → `hmac.compare_digest`, nur wenn ein Secret gesetzt ist); kaputte Eingaben (kein JSON-Objekt, falsche Feldtypen, unbrauchbare `guild_id`) → 400. Both modes play via
   `FFmpegOpusAudio` (same pattern as `_play_radio_stream`). `!dm` shows status. Blocking-`/speak`,
   `bot.dm_speaking` und der bewusst fehlende Rück-Callback → [ADR
-  0008](adr/0008-dm-bridge-blocking-speak-ohne-callback.md).
+  0008](adr/0008-dm-bridge-blocking-speak-ohne-callback.md); Musik danach → [ADR 0016](adr/0016-musik-nach-dm-sprachausgabe-fortsetzen.md).
 - **`cogs/voice_listen.py`** — `VoiceListen`: Sprachsteuerung, `handle_text()` als gemeinsamer Eingang
   (DM-Bot-`/command` + eigenes Zuhören), `!listen on|off`; **`cogs/voice_sink.py`** — `SpeechSink`, einzige Datei
   mit `voice_recv`-Import auf Modulebene. Dazu `utils/nl_parser.py` (Weckwort + Intents), `utils/pcm.py`

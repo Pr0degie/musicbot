@@ -101,6 +101,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   ├── music_playback.py      # PlaybackMixin: play_next, FFmpeg sources, Now Playing card
 │   ├── music_track_end.py     # TrackEndMixin: track end (resume, stream retry, loop, next track)
 │   ├── music_enqueue.py       # EnqueueMixin: search/URL flow of !p, !next, !now
+│   ├── music_dm_resume.py     # DmResumeMixin: resumes music after DM-Bridge speech
 │   ├── music_prefetch.py      # PrefetchMixin: kicks prefetch of upcoming songs
 │   ├── music_voice_ui.py      # Join/leave/idle, watchdog, voice repair, progress bar
 │   ├── music_voice_guard.py   # VoiceGuardMixin: move/kick guard (MOVE_GUARD)

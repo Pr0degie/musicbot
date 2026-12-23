@@ -62,6 +62,7 @@ Optionale DM-Bridge-Variablen (nur für das KI-Dungeon-Master-Setup — für nor
 DM_BRIDGE_HOST=127.0.0.1
 DM_BRIDGE_PORT=8765
 DM_BRIDGE_SECRET=
+DM_RESUME_SECONDS=5
 ```
 
 | Variable | Zweck |
@@ -73,6 +74,7 @@ DM_BRIDGE_SECRET=
 | `DM_BRIDGE_HOST` | DM-Bridge-HTTP-Host. `127.0.0.1` (Standard) = lokaler Pfad-Modus; LAN-/Tailscale-IP oder `0.0.0.0` = Remote-Byte-Modus |
 | `DM_BRIDGE_PORT` | DM-Bridge-HTTP-Port (Standard `8765`) |
 | `DM_BRIDGE_SECRET` | Gemeinsames Secret für die DM-Bridge-Auth. Leer + `127.0.0.1` = ohne Secret; **erforderlich** bei jedem Nicht-Localhost-Host |
+| `DM_RESUME_SECONDS` | Unterbricht der DM-Bot Musik, setzt sie an der Hörposition fort, sobald so viele Sekunden keine Sprachausgabe mehr kam (`1`–`600`, Standard `5`) |
 | `LOG_MODE` | Terminal-Ausgabe: `quiet` (Standard, Wesentliches + Probleme) oder `debug` (volle Diagnose); zur Laufzeit umschaltbar mit `!debug on\|off` |
 
 Alle weiteren Einstellungen (Security-Flags, Limit für den Download-Cache,

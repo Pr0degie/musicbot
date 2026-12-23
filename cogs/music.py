@@ -282,6 +282,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         self._persist_flush_loop.cancel()
         if self.idle_leave_task and not self.idle_leave_task.done():
             self.idle_leave_task.cancel()
+        self._cancel_dm_timer()
         # Gedebouncte Writes dürfen beim Entladen nicht verloren gehen.
         self._flush_scores_now()
         self.dl.flush_cache_now()
@@ -563,6 +564,8 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             self._stopped_by_user = True   # Watchdog soll hier nicht von selbst neu starten
             self._stop_for_advance(ctx.voice_client)
             await ctx.send(t("status.playback_stopped"))
+        elif self._cancel_dm_resume():   # Ruhezeit nach der DM-Sprachausgabe (ADR 0016)
+            await ctx.send(t("status.playback_stopped"))
         else:
             await ctx.send(t("error.nothing_playing"))
 
@@ -641,6 +644,8 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             # erkennen, dass gerade nichts aktiv abgespielt wird.
             self.is_playing = False
             self._stopped_by_user = True   # Pause ist gewollt – Watchdog nicht eingreifen
+        elif self._cancel_dm_resume():   # Ruhezeit nach der DM-Sprachausgabe (ADR 0016)
+            await ctx.send(t("status.playback_stopped"))
         else:
             await ctx.send(t("error.no_song_playing"))
 

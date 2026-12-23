@@ -4,8 +4,9 @@ PlaybackMixin enthält play_next und seine Untermethoden: Gates, Resolve,
 FFmpeg-Source, Track-Zustand, Now-Playing-Karte, Hintergrundarbeit und den
 Fehlerpfad. Dazu die zwei Stopp-Pfade _stop_for_advance und
 _discard_paused_player. Über die Basisklassen kommen das Track-Ende
-(music_track_end.py), das Anstoßen des Prefetch (music_prefetch.py) und der
-Such-/Einreih-Flow von !p/!next/!now (music_enqueue.py) dazu.
+(music_track_end.py), das Anstoßen des Prefetch (music_prefetch.py), der
+Such-/Einreih-Flow von !p/!next/!now (music_enqueue.py) und das Fortsetzen nach
+der Sprachausgabe der DM-Bridge (music_dm_resume.py) dazu.
 
 Alle Methoden arbeiten auf dem Instanz-State, den cogs/music.py anlegt
 (u. a. self.queue, self.current_track, self._track_generation,
@@ -33,12 +34,13 @@ from utils.i18n import t
 from utils.text import normalize_title
 from utils.ffmpeg import stream_wait_seconds
 from views.music_controls import MusicControlView, np_heading
+from cogs.music_dm_resume import DmResumeMixin
 from cogs.music_enqueue import EnqueueMixin
 from cogs.music_prefetch import PrefetchMixin, _cancel
 from cogs.music_track_end import TrackEndMixin, TrackRun
 
 
-class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
+class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin, DmResumeMixin):
     # URL des Tracks, für den _seek_offset gesetzt wurde (!seek, Progressive-
     # Resume, Voice-Reparatur). None = ungebunden. Klassen-Default, damit auch
     # ohne __init__ erzeugte Instanzen (Tests via __new__) definiert sind.
@@ -77,7 +79,10 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
                 # Die DM-Bridge hat den Song gestoppt und nichts läuft mehr.
                 # Bliebe das Flag stehen, reihte !p danach nur noch ein und der
                 # Watchdog griffe nie. Radio und Voice-Reparatur verwalten es selbst.
+                wanted = self.is_playing or not self._stopped_by_user
                 self.is_playing = False
+                if wanted:                      # nicht nach !clear/!stop/Pause
+                    self._hold_music(ctx)       # nach der Ruhezeit nachholen (ADR 0016)
             return
         if not self.queue:
             # Cleanup, _ended_np, Idle-Timer, Autoplay-Handoff.
@@ -99,7 +104,8 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
                 self._playback_done.set()
             self._playback_done.clear()
 
-        url, title = self.queue.popleft()
+        entry = self.queue.popleft()
+        url, title = entry
         if url == self._autoplay_queued_url:
             self._autoplay_queued_url = None
         logger.info(f"[Nächster Track] {title} ({url})")
@@ -109,6 +115,10 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
         seek_offset = self._take_seek_offset(url)
         # Dasselbe für die Neustart-Markierung (kein zweiter Play-Count).
         is_restart = self._take_restart(url)
+        # Von der DM-Bridge unterbrochen? Dann an der Hörposition weiter.
+        held = self._take_dm_position(entry)
+        if held:
+            seek_offset, is_restart = held
 
         stderr_buf = None
         source = None   # die FFmpeg-Quelle, solange vc.play() sie noch nicht übernommen hat
@@ -184,12 +194,13 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
 
             # Zweite dm_speaking-Prüfung: Das Auflösen oben (await _resolve_track) kann ein
             # Netzwerk-Call sein – in diesem Fenster könnte die DM-Bridge den Voice-Client
-            # übernommen haben. Track zurück an den Anfang der Queue, nicht überspielen.
-            if getattr(self.bot, "dm_speaking", False):
+            # übernommen haben. Track zurück an den Anfang der Queue, nicht überspielen;
+            # seine Startposition behält er, nach der Ruhezeit geht es dort weiter.
+            if self._dm_blocks_music():
                 logger.info("[play_next] DM spricht – Track zurückgestellt statt überspielt.")
                 self.is_playing = False
-                self.queue.appendleft((url, title))
-                self._restart_url = url if is_restart else None
+                self._requeue_at(url, title, seek_offset, is_restart)
+                self._hold_music(ctx)
                 self._track_generation += 1     # hängende Post-Play-awaits entwerten
                 self._discard_source(source, stderr_buf)   # after_playing läuft nie
                 return
@@ -251,6 +262,9 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
         das Flag bliebe sonst stehen, ohne dass etwas läuft."""
         if self._advance_block_reason() is None:
             self.is_playing = True
+        elif self._dm_blocks_music():
+            # Der Start ist gewollt: play_next merkt ihn sich für nach der Ruhezeit.
+            self._stopped_by_user = False
 
     def _advance_block_reason(self) -> str | None:
         """Grund, warum play_next gerade keinen Track starten darf, sonst None."""
@@ -261,7 +275,8 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
         # Sonst kollidiert unser vc.play() mit dem der Bridge ("Already playing audio."): ein
         # Track-Ende (natürlich oder durch das vc.stop() der Bridge) würde hier sofort den
         # nächsten Song starten. Das Flag setzt/löscht dm_bridge.py um die /speak-Wiedergabe.
-        if getattr(self.bot, "dm_speaking", False):
+        # In der Ruhezeit danach startet nur _resume_after_dm (ADR 0016).
+        if self._dm_blocks_music():
             return "DM spricht – Auto-Advance unterdrückt."
         # Voice-Reparatur baut gerade die Verbindung neu auf (music_voice_ui.py) –
         # das after_playing des alten Clients darf nicht den nächsten Song

@@ -62,6 +62,7 @@ Optional DM-Bridge variables (only for the AI dungeon master setup — leave def
 DM_BRIDGE_HOST=127.0.0.1
 DM_BRIDGE_PORT=8765
 DM_BRIDGE_SECRET=
+DM_RESUME_SECONDS=5
 ```
 
 | Variable | Purpose |
@@ -73,6 +74,7 @@ DM_BRIDGE_SECRET=
 | `DM_BRIDGE_HOST` | DM-Bridge HTTP host. `127.0.0.1` (default) = localhost path mode; LAN/Tailscale IP or `0.0.0.0` = remote byte mode |
 | `DM_BRIDGE_PORT` | DM-Bridge HTTP port (default `8765`) |
 | `DM_BRIDGE_SECRET` | Shared secret for DM-Bridge auth. Empty + `127.0.0.1` = no secret; **required** for any non-loopback host |
+| `DM_RESUME_SECONDS` | When DM speech interrupts music, it resumes at the listening position after this many seconds without further speech (`1`–`600`, default `5`) |
 | `LOG_MODE` | Terminal output: `quiet` (default, essentials + problems) or `debug` (full diagnostics); switchable at runtime with `!debug on\|off` |
 
 All further settings (security flags, download cache limit, voice control) are
