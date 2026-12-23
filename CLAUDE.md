@@ -54,7 +54,8 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
 
 Modul-Übersicht und Themen-Dateien → [`docs/architecture.md`](docs/architecture.md) (Index), Entscheidungen →
 [`docs/adr/`](docs/adr/README.md), manuelle Tests → [`docs/smoke-checklist.md`](docs/smoke-checklist.md),
-[`docs/sprachsteuerung-testen.md`](docs/sprachsteuerung-testen.md). Größte Dateien: `cogs/downloader.py`
+[`docs/sprachsteuerung-testen.md`](docs/sprachsteuerung-testen.md), offene Befunde aus dem Audit vom 23.12.2026 →
+[`docs/audit-2026-12-23.md`](docs/audit-2026-12-23.md). Größte Dateien: `cogs/downloader.py`
 (`resolve_track`-Phasen) + Mixins `downloader_ydl.py` (yt_dlp-Instanzen, Cookies, Extraktion) /
 `downloader_cache.py` (Metadaten-Cache) / `downloader_prefetch.py` / `downloader_cleanup.py` /
 `downloader_progressive.py` (In-Flight-Registry, progressiver Download), `cogs/music.py` + Mixins `music_playback.py`
