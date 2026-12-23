@@ -242,7 +242,7 @@ def test_j_bot_nicht_im_voice_bleibt_frei(monkeypatch):
     other = Channel(20, "Drüben")
     ctx = _join(Member(2, other), None, BoomBot())
     assert other.connects == 1
-    assert ctx.sent == [t("status.joined", channel=other.name)]
+    assert ctx.sent == []
 
 
 def test_j_aus_dem_channel_des_bots_ist_kein_wegholen(monkeypatch):

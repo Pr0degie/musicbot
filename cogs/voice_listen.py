@@ -25,13 +25,14 @@ from discord.ext import commands, tasks
 
 import config
 from utils import stt
-from utils.checks import check_admin
+from utils.checks import check_admin, check_admin_interaction
 from utils.i18n import t
-from utils.logger import logger
+from utils.logger import get_console_mode, logger
 from utils.nl_parser import build_wake_re, parse_utterance
-from utils.pcm import pcm48_stereo_to_f32_16k, pcm_duration_seconds, rms_dbfs
+from utils.pcm import lautester_abschnitt_dbfs, pcm48_stereo_to_f32_16k, pcm_duration_seconds
 from utils.speech_buffer import SpeakerBuffers
-from utils.voice import voice_client_cls
+from utils.voice import intended_channel_id, voice_client_cls
+from views.listen_view import ListenView
 
 # Wie lange nach dem Verschwinden des DM-Bots gewartet wird, bevor das eigene
 # Modell geladen wird. Ein kurzer Reconnect soll kein Lade-Pingpong auslösen.
@@ -45,7 +46,7 @@ RAUSCH_SCHWELLE_DBFS = -50.0
 MAX_MESSAGE_CHARS = 2000
 
 # Whisper schreibt das Weckwort mit diesem Hinweis deutlich konsistenter.
-STT_PROMPT = "Yo Bot, spiel mal ein Lied."
+STT_PROMPT = f"{config.VOICE_WAKE_WORDS[0].title()}, spiel mal ein Lied."
 
 
 def _ignoriert(grund: str) -> dict:
@@ -54,6 +55,11 @@ def _ignoriert(grund: str) -> dict:
 
 class VoiceListen(commands.Cog):
     """Nimmt transkribierte Sätze entgegen und führt sie als Befehle aus."""
+
+    _loading = False       # Sprachmodell lädt gerade (kein zweites Mal starten)
+    _status_msg = None     # letzte !listen-Nachricht mit Knopf
+    _auto = True           # beim Betreten einschalten; False nach bewusstem Ausschalten
+    _last_command = None   # (Nachricht, Kanal) des letzten Befehls – Referenz fürs Auto-Einschalten
 
     def __init__(self, bot):
         self.bot = bot
@@ -69,6 +75,7 @@ class VoiceListen(commands.Cog):
         self._buffers = None
         self._own_listening = False
         self._reeval_task = None
+        self._hinted = set()   # Bots, für die der DM_BOT_USER_ID-Hinweis schon kam
         # Modulgrenze für Tests: ersetzt die GPU durch ein festes Transkript.
         self._transcribe = None
 
@@ -157,8 +164,11 @@ class VoiceListen(commands.Cog):
 
         woke, intent = parse_utterance(text, self._wake_re)
         if not woke:
-            # Nicht an uns gerichtet – nur ins bot.log, nichts in den Chat.
-            logger.info(f"[STT] {member.display_name}: \"{text}\" (kein Weckwort)")
+            # Nicht an uns gerichtet: Gespräche im Channel gehören nicht ins Log,
+            # nur dass etwas ankam. Der Wortlaut steht dort ausschließlich bei
+            # !debug on – zum Nachsehen, wie Whisper das Weckwort schreibt.
+            inhalt = f"\"{text}\"" if get_console_mode() == "debug" else "Satz"
+            logger.info(f"[STT] {member.display_name}: {inhalt} (kein Weckwort)")
             return _ignoriert("no_wake_word")
 
         if intent is None:
@@ -229,14 +239,14 @@ class VoiceListen(commands.Cog):
 
     async def _start_own_listening(self) -> bool:
         """Lädt das Modell und hängt den Empfänger an. True bei Erfolg."""
-        if self._own_listening:
-            return True
+        if self._own_listening or self._loading:
+            return True   # beim Laden: der erste Aufruf macht fertig
         vc = self._voice_client()
         if vc is None or voice_client_cls() is None or not hasattr(vc, "listen"):
             return False
 
         if self._model is None:
-            await self._antworten(t("status.listen_loading", model=config.VOICE_STT_MODEL))
+            self._loading = True
             try:
                 self._model, self._model_info = await asyncio.to_thread(
                     stt.load_model,
@@ -248,6 +258,13 @@ class VoiceListen(commands.Cog):
             except Exception as e:
                 logger.warning(f"[Voice-Listen] Sprachmodell nicht ladbar: {e}")
                 await self._antworten(t("error.listen_no_model", err=str(e)[:150]))
+                return False
+            finally:
+                self._loading = False
+            # Laden dauert Sekunden: inzwischen ausgeschaltet oder neu verbunden?
+            vc = self._voice_client()
+            if not self.enabled or vc is None or not hasattr(vc, "listen"):
+                await self._stop_own_listening(release_model=True)
                 return False
 
         from cogs.voice_sink import SpeechSink
@@ -337,13 +354,13 @@ class VoiceListen(commands.Cog):
 
     async def _verarbeite_segment(self, user_id: int, pcm: bytes) -> None:
         """Ein fertiges Sprachsegment: Pegel prüfen, transkribieren, ausführen."""
-        pegel = rms_dbfs(pcm)
+        pegel = lautester_abschnitt_dbfs(pcm)
         if pegel < RAUSCH_SCHWELLE_DBFS:
             logger.info(f"[STT] Segment verworfen (zu leise, {pegel:.0f} dBFS, "
                         f"{pcm_duration_seconds(len(pcm)):.1f}s)")
             return
 
-        audio = pcm48_stereo_to_f32_16k(pcm)
+        audio = await asyncio.to_thread(pcm48_stereo_to_f32_16k, pcm)
         try:
             if self._transcribe is not None:
                 text = self._transcribe(audio)
@@ -354,7 +371,9 @@ class VoiceListen(commands.Cog):
             logger.warning(f"[STT] Transkription fehlgeschlagen: {type(e).__name__}: {e}")
             return
 
-        if not (text or "").strip():
+        # Auf Geräusche antwortet Whisper gern mit dem Hinweistext selbst – das
+        # wäre ein Befehl, den niemand gesagt hat.
+        if not (text or "").strip() or text.strip() == STT_PROMPT:
             return
         await self.handle_text(text, user_id=user_id, source="eigen")
 
@@ -370,9 +389,58 @@ class VoiceListen(commands.Cog):
         return before.channel is not None or self._bridge_present()
 
     @commands.Cog.listener()
+    async def on_command(self, ctx):
+        self._last_command = (ctx.message, ctx.channel)
+
+    def _frisch_beigetreten(self, member, before, after) -> bool:
+        return (member.id == getattr(getattr(self.bot, "user", None), "id", None)
+                and before.channel is None and after.channel is not None)
+
+    async def _auto_einschalten(self) -> None:
+        """VOICE_AUTO_LISTEN: nach dem Betreten eines Channels von selbst zuhören.
+
+        Referenz und Antwortkanal kommen vom letzten Befehl – in aller Regel das
+        !j oder !p, das den Bot gerade geholt hat."""
+        if not (config.VOICE_CONTROL and config.VOICE_AUTO_LISTEN and self._auto):
+            return
+        # Das Event kommt schon während des Verbindungsaufbaus.
+        for _ in range(60):
+            vc = self._voice_client()
+            if vc is not None and vc.is_connected():
+                break
+            await asyncio.sleep(0.25)
+        else:
+            return
+        if self.enabled or not self._auto:   # inzwischen von Hand geschaltet
+            return
+        if self._last_command is None or self._hindernis():
+            logger.info("[Voice-Listen] Kein automatisches Zuhören: "
+                        f"{self._hindernis() or 'noch kein Befehl in diesem Lauf, der den Textkanal vorgibt'}")
+            return
+        await self.turn_on(*self._last_command)
+
+    def _selbst_gegangen(self, member, before, after) -> bool:
+        """Hat der Bot den Channel wirklich verlassen (!l, Auto-Leave)? Die
+        Voice-Reparatur trennt auch, behält aber den gewollten Channel und
+        hängt den Empfänger über on_voice_rebuilt selbst wieder an."""
+        if member.id != getattr(getattr(self.bot, "user", None), "id", None):
+            return False
+        if before.channel is None or after.channel is not None:
+            return False
+        return intended_channel_id(before.channel.guild.id) is None
+
+    @commands.Cog.listener()
     async def on_voice_state_update(self, member, before, after):
         """Beobachtet den DM-Bot und die eigenen Channel-Wechsel. Der Listener
         im Music-Cog steigt bei Bots sofort aus, deshalb hier ein eigener."""
+        if self._own_listening and self._selbst_gegangen(member, before, after):
+            # Der Empfänger hing an der beendeten Verbindung. Ohne Abschalten
+            # zeigte der Knopf nach dem nächsten !j Grün, und niemand hörte zu.
+            await self.turn_off()
+            return
+        if not self.enabled and self._frisch_beigetreten(member, before, after):
+            await self._auto_einschalten()
+            return
         if not self.enabled or not config.DM_BOT_USER_ID:
             return
         if member.id != config.DM_BOT_USER_ID and not self._eigener_umzug(member, before, after):
@@ -392,6 +460,10 @@ class VoiceListen(commands.Cog):
         if await self._start_own_listening():
             logger.info("[Voice-Listen] Empfänger an neue Sprachverbindung gehängt.")
 
+    async def cog_load(self):
+        # Knöpfe an !listen-Nachrichten aus früheren Bot-Läufen
+        self.bot.add_view(ListenView(self, both=True))
+
     async def cog_unload(self):
         # Sonst überlebt der Empfangs-Thread ein !restart.
         if self._reeval_task and not self._reeval_task.done():
@@ -399,6 +471,121 @@ class VoiceListen(commands.Cog):
         await self._stop_own_listening(release_model=True)
 
     # --- Der Schalter -------------------------------------------------------
+
+    def status_text(self) -> str:
+        if not self.enabled:
+            return t("status.listen_status_off")
+        return t("status.listen_status_on",
+                 source="DM-Bot" if self._bridge_present() else "eigenes Zuhören")
+
+    def _hindernis(self):
+        """Meldung, warum Einschalten gerade nichts brächte, sonst None."""
+        if not config.VOICE_CONTROL:
+            return t("error.listen_disabled")
+        if config.VOICE_OWN_LISTEN and not self._bridge_present():
+            vc = self._voice_client()
+            if vc is None:
+                return t("error.no_voice_connected")
+            if not hasattr(vc, "listen"):
+                return t("error.listen_no_receive")
+        return None
+
+    async def turn_on(self, message, channel, *, announce=False) -> None:
+        """Schaltet ein. `message` ist die Referenz für die synthetischen
+        Befehle, in `channel` erscheinen die Rückmeldungen.
+
+        announce: Bestätigung in den Chat – nur als Antwort auf !listen on.
+        Automatik und Knopf bleiben stumm, der grüne Knopf zeigt den Zustand."""
+        self.enabled = True
+        self._ref_message = message
+        self._reply_channel = channel
+        await self._refresh_buttons()
+
+        if self._bridge_present():
+            logger.info("[Voice-Listen] Aktiviert – DM-Bot ist im Channel, "
+                        "kein eigenes Sprachmodell.")
+            if announce:
+                await self._antworten(t("status.listen_on_bridge", bot="DM-Bot"))
+            return
+
+        logger.info(f"[Voice-Listen] Aktiviert in #{getattr(channel, 'name', '?')}.")
+
+        # Einrichtungshilfe: ohne DM_BOT_USER_ID läuft das eigene Modell auch
+        # dann, wenn der DM-Bot mitlauscht. Die ID gleich mitliefern.
+        for fremd in self._fremde_bots():
+            if fremd.id in self._hinted:   # einmal pro Lauf reicht
+                continue
+            self._hinted.add(fremd.id)
+            logger.info(f"[Voice-Listen] Fremder Bot im Channel: "
+                        f"{fremd.display_name} (ID {fremd.id})")
+            await self._antworten(t("status.listen_hint_dm_bot",
+                                    bot=fremd.display_name, id=fremd.id))
+
+        # Ohne DM-Bot im Channel selbst zuhören – hier ohne Karenz, weil das
+        # Einschalten eine ausdrückliche Ansage ist.
+        if config.VOICE_OWN_LISTEN and not await self._start_own_listening():
+            if self.enabled:   # Modell nicht ladbar (schon gemeldet)
+                await self.turn_off()
+            return
+        if self.enabled and announce:
+            await self._antworten(t("status.listen_on", wake=config.VOICE_WAKE_WORDS[0]))
+
+    async def turn_off(self) -> None:
+        self.enabled = False
+        # Ohne das liefe das eigene Zuhören weiter: Empfänger und Modell
+        # blieben, jede Äußerung würde noch transkribiert und erst in
+        # handle_text verworfen. Ohne eigenes Zuhören ist der Aufruf ein No-Op.
+        if self._reeval_task and not self._reeval_task.done():
+            self._reeval_task.cancel()
+        await self._stop_own_listening(release_model=True)
+        logger.info("[Voice-Listen] Deaktiviert.")
+        await self._refresh_buttons()
+
+    async def toggle(self, interaction, on: bool, show) -> None:
+        """Klick auf den Zuhören-Knopf (Karte oder !listen-Nachricht).
+
+        `on` ist, was der Knopf angeboten hat; `show()` bringt die geklickte
+        Nachricht auf den Stand und beantwortet beim ersten Mal den Klick –
+        vor dem Laden des Modells, Discord wartet nur 3 s."""
+        if not await check_admin_interaction(interaction):
+            return
+        change = on != self.enabled
+        if on and change:
+            hindernis = self._hindernis()
+            if hindernis:
+                await interaction.response.send_message(hindernis, ephemeral=True)
+                return
+        if change:
+            logger.info(f"[Voice-Listen] {'Ein' if on else 'Aus'}geschaltet per Knopf von {interaction.user}")
+        self.enabled = self._auto = on
+        await self._show(show)
+        if change:
+            if on:
+                await self.turn_on(interaction.message, interaction.channel)
+            else:
+                await self.turn_off()
+            if self.enabled != on:
+                await self._show(show)
+
+    async def _show(self, show) -> None:
+        try:
+            await show()
+        except Exception as e:   # Nachricht weg, Rate-Limit – der Schalter wirkt trotzdem
+            logger.info(f"[Voice-Listen] Knopf nicht aktualisiert: {type(e).__name__}: {e}")
+
+    async def _refresh_buttons(self) -> None:
+        """Knopf auf der aktiven Song-Karte und an der letzten !listen-Nachricht
+        nachziehen. Die Radio-Karte fehlt: now_playing_view gehört dort noch dem
+        letzten Song."""
+        get_cog = getattr(self.bot, "get_cog", None)
+        music = get_cog("MusicCommands") if get_cog else None
+        if music is not None and not music.is_radio:
+            msg, view = music.now_playing_msg, music.now_playing_view
+            if msg and view and view.sync_state():
+                await self._show(lambda: msg.edit(view=view))
+        if self._status_msg is not None:
+            status = self._status_msg
+            await self._show(lambda: status.edit(content=self.status_text(), view=ListenView(self)))
 
     @commands.command(name="listen", usage="!listen on|off")
     async def listen_cmd(self, ctx, modus: str = None):
@@ -412,11 +599,7 @@ class VoiceListen(commands.Cog):
             return
 
         if modus is None:
-            if not self.enabled:
-                await ctx.send(t("status.listen_status_off"))
-            else:
-                quelle = "DM-Bot" if self._bridge_present() else "eigenes Zuhören"
-                await ctx.send(t("status.listen_status_on", source=quelle))
+            self._status_msg = await ctx.send(self.status_text(), view=ListenView(self))
             return
 
         modus = modus.strip().lower()
@@ -424,44 +607,14 @@ class VoiceListen(commands.Cog):
             await ctx.send(t("error.listen_usage"))
             return
 
+        self._auto = modus in ("on", "an")
         if modus in ("off", "aus"):
-            self.enabled = False
-            # Ohne das liefe das eigene Zuhören weiter: Empfänger und Modell
-            # blieben, jede Äußerung würde noch transkribiert und erst in
-            # handle_text verworfen. Ohne eigenes Zuhören ist der Aufruf ein No-Op.
-            if self._reeval_task and not self._reeval_task.done():
-                self._reeval_task.cancel()
-            await self._stop_own_listening(release_model=True)
-            logger.info("[Voice-Listen] Deaktiviert.")
+            await self.turn_off()
             await ctx.send(t("status.listen_off"))
             return
 
-        if not config.VOICE_CONTROL:
-            await ctx.send(t("error.listen_disabled"))
+        hindernis = self._hindernis()
+        if hindernis:
+            await ctx.send(hindernis)
             return
-
-        self.enabled = True
-        self._ref_message = ctx.message
-        self._reply_channel = ctx.channel
-
-        if self._bridge_present():
-            logger.info("[Voice-Listen] Aktiviert – DM-Bot ist im Channel, "
-                        "kein eigenes Sprachmodell.")
-            await ctx.send(t("status.listen_on_bridge", bot="DM-Bot"))
-            return
-
-        logger.info(f"[Voice-Listen] Aktiviert in #{getattr(ctx.channel, 'name', '?')}.")
-        await ctx.send(t("status.listen_on", wake=config.VOICE_WAKE_WORDS[0]))
-
-        # Einrichtungshilfe: ohne DM_BOT_USER_ID läuft das eigene Modell auch
-        # dann, wenn der DM-Bot mitlauscht. Die ID gleich mitliefern.
-        for fremd in self._fremde_bots():
-            logger.info(f"[Voice-Listen] Fremder Bot im Channel: "
-                        f"{fremd.display_name} (ID {fremd.id})")
-            await ctx.send(t("status.listen_hint_dm_bot",
-                             bot=fremd.display_name, id=fremd.id))
-
-        # Ohne DM-Bot im Channel selbst zuhören – hier ohne Karenz, weil der
-        # Einschaltbefehl eine ausdrückliche Ansage ist.
-        if config.VOICE_OWN_LISTEN:
-            await self._start_own_listening()
+        await self.turn_on(ctx.message, ctx.channel, announce=True)

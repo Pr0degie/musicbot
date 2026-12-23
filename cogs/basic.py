@@ -81,8 +81,7 @@ class BasicCommands(commands.Cog):
             if ctx.voice_client is None:
                 # Bot ist noch nicht verbunden → frisch einsteigen
                 try:
-                    await connect_voice(channel)
-                    await ctx.send(t("status.joined", channel=channel.name))
+                    await connect_voice(channel)   # ohne Meldung: man sieht ihn im Channel
                 except discord.errors.ConnectionClosed as e:
                     # Verbindung wurde vom Server abgelehnt oder unterbrochen.
                     # Häufigste Ursache: fehlende Berechtigungen auf dem Server.

@@ -1,6 +1,7 @@
 import re
 import uuid
 from collections import deque
+import config
 import discord
 from discord.ui import ActionRow, Button, Container, LayoutView, MediaGallery, Section, TextDisplay, Thumbnail, View
 from utils.logger import logger
@@ -72,6 +73,7 @@ class MusicControlView(LayoutView):
           der ⭐ steht dann allein in einer Reihe über den Steuer-Buttons
         – Radio-Karte: ohne ⭐, die Details als reiner Text
       ActionRow [Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop]
+      ActionRow [🎙️ Zuhören]                      (nur mit VOICE_CONTROL; grün = hört zu)
 
     Discord erlaubt in Embeds keine Buttons – nur das V2-Layout kann den ❌
     oben rechts in die Karte setzen. Konsequenz: Nachrichten mit V2-Flag
@@ -128,6 +130,10 @@ class MusicControlView(LayoutView):
         song_url = song[0] if song else None
         can_fav = isinstance(song_url, str) and song_url.startswith(("http://", "https://"))
         self.fav = make("fav", self._on_fav, label=_FAV_OFF, style=S.secondary) if can_fav else None
+        # Sprachsteuerung an/aus – ohne VOICE_CONTROL wäre der Knopf nur eine Fehlermeldung.
+        self.listen = None
+        if config.VOICE_CONTROL and self._listen_cog() is not None:
+            self.listen = make("listen", self._on_listen, label=t("button.listen"), style=S.secondary)
 
         self._heading = TextDisplay(heading, id=NP_HEADING_ID)
         self._body = TextDisplay(body) if body else None
@@ -166,6 +172,8 @@ class MusicControlView(LayoutView):
         container.add_item(ActionRow(
             self.back, self.pause, self.skip, self.autoplay_toggle, self.loop_toggle,
         ))
+        if self.listen:
+            container.add_item(ActionRow(self.listen))   # Steuerreihe ist voll (5 = Discord-Limit)
         self.add_item(container)
         self.sync_state()
 
@@ -206,6 +214,9 @@ class MusicControlView(LayoutView):
             (self.autoplay_toggle, t("button.autoplay"), S.danger if cog.autoplay_enabled else S.secondary),
             (self.loop_toggle, t("button.loop"), S.success if cog.loop_mode == "song" else S.secondary),
         )
+        if self.listen is not None:
+            wanted += ((self.listen, t("button.listen"),
+                        S.success if self._listen_cog().enabled else S.secondary),)
         changed = False
         for button, label, style in wanted:
             if button.label != label or button.style != style:
@@ -364,6 +375,29 @@ class MusicControlView(LayoutView):
         url, title = self.song
         self.music_cog._toggle_favorite(url, title)
         await self._push_state(interaction)   # stumm: ☆ wird ⭐ bzw. umgekehrt
+
+    def _listen_cog(self):
+        get_cog = getattr(getattr(self.music_cog, "bot", None), "get_cog", None)
+        return get_cog("VoiceListen") if get_cog else None
+
+    async def _on_listen(self, interaction: discord.Interaction):
+        """🎙️: Sprachsteuerung an/aus, dasselbe wie !listen on|off."""
+        async def show():
+            self.sync_state()
+            # Anders als _push_state auch auf der Karte, die nach dem Queue-Ende
+            # stehen bleibt: gerade dann ruft man den nächsten Song per Sprache.
+            cog = self.music_cog
+            ended = cog._ended_np[0] if cog._ended_np else None
+            alive = any(m is not None and m.id == interaction.message.id for m in (cog.now_playing_msg, ended))
+            if not interaction.response.is_done():
+                if alive:
+                    await interaction.response.edit_message(view=self)
+                else:
+                    await interaction.response.defer()
+            elif alive:
+                await interaction.message.edit(view=self)
+
+        await self._listen_cog().toggle(interaction, self.listen.style != discord.ButtonStyle.success, show)
 
     async def _on_clear(self, interaction: discord.Interaction):
         """❌ oben rechts: dasselbe wie !clear."""

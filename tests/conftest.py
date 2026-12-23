@@ -34,6 +34,13 @@ from cogs.music import MusicCommands  # noqa: E402
 from cogs.presets import EQ_PRESETS  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _voice_control_default(monkeypatch):
+    """Default statt lokaler .env: mit VOICE_CONTROL=true trägt die Karte einen
+    Knopf mehr, die Aufbau-Tests hingen sonst von der Maschine ab."""
+    monkeypatch.setattr("config.VOICE_CONTROL", False)
+
+
 class FakeMessage:
     def __init__(self):
         self.edits = []
