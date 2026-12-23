@@ -4,7 +4,7 @@ Schritt-für-Schritt-Anleitung für den ersten Praxistest von
 „yo bot, spiel mal …". Technischer Hintergrund →
 [ADR 0011](adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md).
 
-**Stand:** Der Code ist gebaut und automatisiert getestet (1074 Tests).
+**Stand:** Der Code ist gebaut und automatisiert getestet (1101 Tests).
 Ungetestet ist bisher nur der echte Audio-Empfang aus einem laufenden
 Voice-Channel — genau dafür ist diese Liste da.
 
