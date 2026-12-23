@@ -50,7 +50,6 @@
   "error.stream_download_fallback": "⚠️ Stream for **{title}** keeps failing — downloading the song instead, one moment ...",
   "error.nothing_to_save": "⚠️ Nothing to save — queue and current track are empty. Add songs with `!p` first.",
   "error.invalid_name": "❌ Invalid name. Use letters, numbers, `-` or `_`.",
-  "error.name_reserved": "❌ **{name}** is reserved – `!loadq last` loads the last session's queue.",
   "error.debug_usage": "❓ Usage: `!debug on|off`",
   "error.queue_not_found": "❌ No saved queue named **{name}** found. `!lists` shows all saved queues.",
   "error.join_failed_code": "❌ Failed to connect to {channel} (Code: {code}).\n⚠️ Possible causes:- Server settings: 'Bots can see voice channels' must be enabled- Voice channel permissions: Bot role must have Connect + Speak",

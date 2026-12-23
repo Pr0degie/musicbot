@@ -1,9 +1,10 @@
 """PlaylistMixin: gespeicherte Playlists verwalten und abspielen (!playlist / !pl).
 
 Baut auf dem saveq-Format auf (data/playlists/<name>.json, Liste von
-[url, titel]-Paaren) – !saveq/!loadq/!lists bleiben unverändert daneben
-bestehen. Zwei Sonderlisten stehen mit im Menü: die Favoriten (``favs``,
-bearbeitbar) und die Queue der letzten Session (``last``, nur abspielbar).
+[url, titel]-Paaren) – !saveq/!loadq/!lists bleiben daneben bestehen,
+!saveq speichert über pl_op_save_queue. Zwei Sonderlisten stehen mit im Menü:
+die Favoriten (``favs``, bearbeitbar) und die Queue der letzten Session
+(``last``, nur abspielbar).
 
 Aufbau: Die ``pl_op_*``-Methoden sind der Kern – sie ändern eine Playlist und
 geben den Meldungstext zurück bzw. werfen ``PlaylistError``. Die Textbefehle

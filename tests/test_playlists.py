@@ -422,3 +422,44 @@ def test_menu_delete_and_rename_respect_the_admin_role(store, monkeypatch):
         assert (store / "party.json").exists() and not view.confirm_delete
 
     asyncio.run(run())
+
+
+# ---------------------------------------------------------------------------
+# !saveq läuft über pl_op_save_queue (Audit 2026-12-23, B-14)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", ["play", "Favs", "last"])
+def test_saveq_lehnt_gesperrte_namen_ab(monkeypatch, tmp_path, name):
+    monkeypatch.setattr(qio, "PLAYLISTS_DIR", tmp_path)
+    mc, ctx = build_cog(), FakeCtx()
+    mc.queue.append(("https://x/a", "A"))
+    asyncio.run(MusicCommands.saveq.callback(mc, ctx, name=name))
+    assert list(tmp_path.iterdir()) == []
+    assert ctx.texts == [t("error.pl_name_reserved", name=name)]
+
+
+def test_saveq_ueberschreibt_trotz_anderer_schreibweise(monkeypatch, tmp_path):
+    monkeypatch.setattr(qio, "PLAYLISTS_DIR", tmp_path)
+    (tmp_path / "party.json").write_text("[]", encoding="utf-8")
+    mc = build_cog()
+    mc.queue.append(("https://x/a", "A"))
+    asyncio.run(MusicCommands.saveq.callback(mc, FakeCtx(), name="Party"))
+    assert [p.name for p in tmp_path.iterdir()] == ["party.json"]
+    assert json.loads((tmp_path / "party.json").read_text(encoding="utf-8")) == [["https://x/a", "A"]]
+
+
+def test_saveq_wartet_auf_den_playlist_lock(monkeypatch, tmp_path):
+    """Ohne den Lock ging bei gleichzeitigem !pl add eine der Änderungen verloren."""
+    monkeypatch.setattr(qio, "PLAYLISTS_DIR", tmp_path)
+
+    async def run():
+        mc = build_cog()
+        mc.queue.append(("https://x/a", "A"))
+        async with mc._playlist_lock():
+            task = asyncio.create_task(MusicCommands.saveq.callback(mc, FakeCtx(), name="party"))
+            await asyncio.sleep(0.05)
+            assert not (tmp_path / "party.json").exists()
+        await task
+        assert (tmp_path / "party.json").exists()
+
+    asyncio.run(run())

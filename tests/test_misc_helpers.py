@@ -153,9 +153,9 @@ def test_saveq_includes_current_track_first(playlists_dir):
     mc.queue.append((URL_B, "Song B"))
     ctx = FakeCtx()
 
-    asyncio.run(MusicCommands.saveq.callback(mc, ctx, name="mix"))
+    asyncio.run(MusicCommands.saveq.callback(mc, ctx, name="mein mix"))
 
-    data = json.loads((playlists_dir / "mix.json").read_text(encoding="utf-8"))
+    data = json.loads((playlists_dir / "mein mix.json").read_text(encoding="utf-8"))
     assert data == [[URL_A, "Läuft gerade"], [URL_B, "Song B"]]
 
 
@@ -264,7 +264,7 @@ def test_saveq_rejects_reserved_name_last(playlists_dir):
     asyncio.run(MusicCommands.saveq.callback(mc, ctx, name="last"))
 
     assert list(playlists_dir.iterdir()) == []
-    assert ctx.texts == [t("error.name_reserved", name="last")]
+    assert ctx.texts == [t("error.pl_name_reserved", name="last")]
 
 
 # ---------------------------------------------------------------------------

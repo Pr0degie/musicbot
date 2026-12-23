@@ -60,7 +60,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   - **`cogs/music_favorites.py`** — `FavoritesMixin`: gemeinsame Favoritenliste des Servers (`!fav`, `!favs [play | remove <n>]`,
     ⭐ auf der Karte), `data/favorites.json` im saveq-Format; geladen in `__init__`, Writes per `to_thread` unter einem `asyncio.Lock`
   - **`cogs/music_playlists.py`** — `PlaylistMixin`: `!playlist`/`!pl` (Gruppe) auf dem saveq-Format in `PLAYLISTS_DIR`;
-    `!saveq`/`!loadq`/`!lists` bleiben daneben. Kern sind die `pl_op_*`-Methoden (speichern, Titel hinzufügen/entfernen,
+    `!saveq` (über `pl_op_save_queue`)/`!loadq`/`!lists` bleiben daneben. Kern sind die `pl_op_*`-Methoden (speichern, Titel hinzufügen/entfernen,
     umbenennen, löschen): Lesen-Ändern-Schreiben unter `_playlist_lock`, Datei-I/O per `to_thread`, Rückgabe = Meldungstext,
     Fehlschlag = `PlaylistError`. Sonderlisten: `favs` (Favoriten, bearbeitbar) und `last` (letzte Session, nur abspielbar);
     diese Namen und die Unterbefehle sind als Playlist-Name gesperrt (`RESERVED_NAMES`). `_pl_start`: `play`/`shuffle`

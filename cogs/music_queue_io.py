@@ -72,26 +72,8 @@ class QueuePersistenceMixin:
     @commands.command(name="saveq", usage="!saveq <name>")
     async def saveq(self, ctx, *, name: str):
         """Speichert die aktuelle Queue unter einem Namen. Verwendung: !saveq <name>"""
-        if not self.queue and not self.current_track:
-            await ctx.send(t("error.nothing_to_save"))
-            return
-        safe_name = "".join(c for c in name if c.isalnum() or c in "-_ ").strip()
-        if not safe_name:
-            await ctx.send(t("error.invalid_name"))
-            return
-        if safe_name.lower() == "last":
-            # Reserviert: !loadq last lädt die automatisch gesicherte
-            # Session-Queue (last_queue.json) – kein Playlist-Name.
-            await ctx.send(t("error.name_reserved", name=safe_name))
-            return
-        tracks = []
-        if self.current_track:
-            ct_url, ct_title, *_ = self.current_track
-            tracks.append([ct_url, ct_title])
-        tracks.extend([url, title] for url, title in self.queue)
-        path = PLAYLISTS_DIR / f"{safe_name}.json"
-        await asyncio.to_thread(_write_playlist, path, tracks)
-        await ctx.send(t("status.queue_saved", name=safe_name, count=len(tracks)))
+        # Lock, gesperrte Namen und Groß-/Kleinschreibung regelt der gemeinsame Kern.
+        await self._pl_reply(ctx, self.pl_op_save_queue(name))
 
     @commands.command(name="loadq", usage="!loadq <name>")
     async def loadq(self, ctx, *, name: str):

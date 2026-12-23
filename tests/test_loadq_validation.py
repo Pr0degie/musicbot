@@ -47,15 +47,15 @@ def test_saveq_roundtrip_loads_unchanged(playlists_dir):
     saver = build_cog()
     saver.current_track = (URL_A, "Song A", 180)
     saver.queue.append((URL_B, "Song B"))
-    asyncio.run(MusicCommands.saveq.callback(saver, FakeCtx(), name="mix"))
+    asyncio.run(MusicCommands.saveq.callback(saver, FakeCtx(), name="mein mix"))
 
     loader = build_cog()
     loader.is_playing = True  # kein play_next-Autostart nötig
     ctx = FakeCtx()
-    load(loader, ctx, "mix")
+    load(loader, ctx, "mein mix")
 
     assert list(loader.queue) == [(URL_A, "Song A"), (URL_B, "Song B")]
-    assert ctx.texts == [t("status.queue_loaded", name="mix", count=2)]
+    assert ctx.texts == [t("status.queue_loaded", name="mein mix", count=2)]
 
 
 # ---------------------------------------------------------------------------

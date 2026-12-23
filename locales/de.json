@@ -50,7 +50,6 @@
   "error.stream_download_fallback": "⚠️ Stream für **{title}** schlägt weiter fehl – lade den Song stattdessen herunter, einen Moment ...",
   "error.nothing_to_save": "⚠️ Nichts zu speichern – Queue und aktueller Track sind leer. Füge zuerst Songs mit `!p` hinzu.",
   "error.invalid_name": "❌ Ungültiger Name. Nutze Buchstaben, Zahlen, `-` oder `_`.",
-  "error.name_reserved": "❌ **{name}** ist reserviert – `!loadq last` lädt die Queue der letzten Session.",
   "error.debug_usage": "❓ Verwendung: `!debug on|off`",
   "error.queue_not_found": "❌ Keine gespeicherte Queue mit dem Namen **{name}** gefunden. `!lists` zeigt alle gespeicherten Queues.",
   "error.join_failed_code": "❌ Verbindung zu {channel} fehlgeschlagen (Code: {code}).\n⚠️ Mögliche Ursachen:- Server-Einstellungen: 'Bots können Sprachkanäle sehen' muss aktiv sein- Voice-Kanal-Berechtigungen: Bot-Rolle muss Connect + Speak haben",
