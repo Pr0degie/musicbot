@@ -8,7 +8,7 @@ Grundsatz (Flag-Defaults = Altverhalten, `allowed_mentions=none()`-Ausnahme, Own
 in Tests) → [ADR 0004](../adr/0004-security-flags-default-altverhalten.md). Die Flags:
 
 - **`URL_VALIDATION`** = `off` | `warn` (Default) | `block` — SSRF-Schutz (`utils/url_check.py`) für `!radio
-  <url>` und `!next url||titel`. Nur http/https; Hostname darf nach DNS-Resolve nicht auf
+  <url>`, `!next url||titel`, `!pl add <name> <url>` und `!pl import <url>`. Nur http/https; Hostname darf nach DNS-Resolve nicht auf
   nicht öffentliche IPs zeigen (privat, loopback, link-local, Carrier-Grade-NAT 100.64.0.0/10 – dort liegen
   Tailscale-Adressen –, Multicast, reserviert; `_is_internal`). `warn` spielt wie bisher + Warnung in Log/Channel; `block` lehnt mit
   i18n-Meldung ab. Nicht auflösbare Hosts gelten als ok (Stream scheitert ohnehin). `!radio` persistiert neue
