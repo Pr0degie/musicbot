@@ -148,3 +148,74 @@ def test_bots_und_fehlender_voice_client_loesen_nichts_aus():
         assert mc.auto_leave_task is None
 
     asyncio.run(run())
+
+
+# ---------------------------------------------------------------------------
+# Ablauf des Timers: der Bot kann inzwischen in einem anderen Channel sitzen
+# ---------------------------------------------------------------------------
+
+class _LeaveVC:
+    """Laufender Player in einem Channel; merkt sich Stopp und Abgang."""
+
+    def __init__(self, members):
+        self.channel = types.SimpleNamespace(members=members)
+        self.playing = True
+        self.disconnected = False
+
+    def is_connected(self):
+        return not self.disconnected
+
+    def is_playing(self):
+        return self.playing
+
+    def is_paused(self):
+        return False
+
+    def stop(self):
+        self.playing = False
+
+    async def disconnect(self, force=False):
+        self.disconnected = True
+
+
+def _leave_cog():
+    mc = build_cog()
+    mc.AUTO_LEAVE_SECONDS = 0.05
+    mc.queue.append(("u2", "Song 2"))
+    mc.current_track = ("u1", "Song 1", 200)
+    mc.is_playing = True
+    return mc
+
+
+def test_umzug_zu_einem_zuhoerer_ueberlebt_den_laufenden_timer():
+    """Channel leer → Timer läuft. Jemand holt den Bot per !j zu sich: das
+    Voice-Event gehört dem Bot, bricht den Timer also nicht ab."""
+    async def run():
+        mc = _leave_cog()
+        bot_member, fremder = _Member(bot=True), _Member()
+        vc = _LeaveVC([bot_member])
+        bot_member.guild = fremder.guild = types.SimpleNamespace(voice_client=vc)
+        await mc.on_voice_state_update(fremder, None, None)
+        timer = mc.auto_leave_task
+        assert timer is not None
+
+        vc.channel = types.SimpleNamespace(members=[bot_member, _Member()])
+        await mc.on_voice_state_update(bot_member, None, None)
+        await timer
+
+        assert not vc.disconnected and vc.playing
+        assert list(mc.queue) == [("u2", "Song 2")]
+        assert mc.is_playing and mc.current_track == ("u1", "Song 1", 200)
+
+    asyncio.run(run())
+
+
+def test_leerer_channel_wird_nach_ablauf_verlassen():
+    async def run():
+        mc = _leave_cog()
+        vc = _LeaveVC([_Member(bot=True)])
+        await mc._auto_leave(vc)
+        assert vc.disconnected and not vc.playing
+        assert not mc.queue and not mc.is_playing and mc.current_track is None
+
+    asyncio.run(run())

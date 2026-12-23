@@ -70,6 +70,11 @@ class VoiceLifecycleMixin:
         """Verlässt den Channel nach AUTO_LEAVE_SECONDS wenn kein User mehr drin ist."""
         await asyncio.sleep(self.AUTO_LEAVE_SECONDS)
         if voice_client.is_connected():
+            # Der Bot kann inzwischen umgezogen sein (!j, verschoben). Das
+            # Voice-Event dazu gehört ihm selbst und bricht den Timer nicht ab.
+            if any(not m.bot for m in voice_client.channel.members):
+                logger.info("[Auto-Leave] Im aktuellen Channel hört jemand zu – bleibe.")
+                return
             self.queue.clear()
             self.is_playing = False
             self.current_track = None
