@@ -151,3 +151,24 @@ def test_loopback_braucht_kein_secret(monkeypatch):
         FakeRequest({"text": "Yo Bot, spiel mal Sandstorm.", "user_id": "123"},
                     remote="127.0.0.1")))
     assert antwort.status == 200
+
+
+# --- Content-Type-Pflicht (Audit 2026-12-23, B-07) ---------------------------
+
+@pytest.mark.parametrize("ctype", ["text/plain", "text/plain;application/json", "application/jsonp",
+                                   "application/x-www-form-urlencoded", "multipart/form-data", ""])
+def test_nur_json_wird_angenommen(ctype):
+    """Diese Typen darf eine fremde Webseite ohne CORS-Preflight an localhost schicken."""
+    listen = FakeListen()
+    antwort = run(baue_bridge(listen)._handle_command(
+        FakeRequest({"text": "Yo Bot, stopp", "user_id": "123"}, ctype=ctype)))
+    assert antwort.status == 400
+    assert json_von(antwort) == {"error": "unsupported content-type"}
+    assert listen.aufrufe == []
+
+
+@pytest.mark.parametrize("ctype", ["application/json", "application/json; charset=utf-8", "Application/JSON"])
+def test_json_mit_zusaetzen_geht_durch(ctype):
+    antwort = run(baue_bridge(FakeListen())._handle_command(
+        FakeRequest({"text": "Yo Bot, stopp", "user_id": "123"}, ctype=ctype)))
+    assert antwort.status == 200

@@ -162,6 +162,12 @@ class DMBridge(commands.Cog):
         if not _secret_ok(request):
             return web.json_response({"error": "unauthorized"}, status=401)
 
+        # Nur JSON: text/plain & Co. darf eine fremde Webseite im Browser dieses
+        # Rechners ohne CORS-Preflight an localhost schicken, application/json nicht.
+        ctype = (request.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            return web.json_response({"error": "unsupported content-type"}, status=400)
+
         roh = await request.text()
         if len(roh) > _MAX_COMMAND_BYTES:
             return web.json_response({"error": "too large"}, status=413)

@@ -137,7 +137,7 @@ unabhängig vom Terminal-Modus). Alternativ `!debug on` für mehr im Terminal.
   Das ist ein eigenes Thema und war ausdrücklich zurückgestellt.
 - **Der DM-Bot kann noch nichts schicken.** Damit gesprochene Wünsche *über
   ihn* laufen (statt über das eigene Modell), muss in seinem Repo bei „yo bot"
-  im Transkript ein `POST /command` abgesetzt werden — Payload und Auth stehen
+  im Transkript ein `POST /command` mit `Content-Type: application/json` abgesetzt werden — Payload und Auth stehen
   in `cogs/dm_bridge.py` (`_handle_command`, `_secret_ok`). Solange
   das fehlt, hört der Musikbot immer selbst zu, wenn er allein im Channel ist.
 - **Weckwörter müssen in beiden Repos gleich sein.** Ändere `VOICE_WAKE_WORDS`

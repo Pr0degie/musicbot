@@ -99,7 +99,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   in `config.py`) so a separate DM-Bot (AI dungeon master) can make this bot speak. Default `127.0.0.1` +
   empty secret = classic localhost path mode; set host to a LAN/Tailscale IP + a shared `DM_BRIDGE_SECRET` for
   remote mode. `GET /health`, `GET /debug` (nur localhost, Zustands-Schnappschuss → [logging.md](architecture/logging.md)),
-  `POST /command` (nur mit `VOICE_CONTROL`, → `VoiceListen.handle_text()`), `POST /speak` in **two transport modes**: (1) JSON `{"path", "guild_id"?}` →
+  `POST /command` (nur mit `VOICE_CONTROL` und nur `Content-Type: application/json`, sonst 400, → `VoiceListen.handle_text()`), `POST /speak` in **two transport modes**: (1) JSON `{"path", "guild_id"?}` →
   path mode (shared disk, localhost); (2) body with `Content-Type: audio/wav` (or `application/octet-stream`)
   + optional `X-DM-Guild-Id` header → byte mode (WAV bytes written to a `tempfile`, auto-deleted after
   playback). Non-loopback requests must pass the secret in the `X-DM-Secret` header (`_secret_ok` → `hmac.compare_digest`, nur wenn ein Secret gesetzt ist); kaputte Eingaben (kein JSON-Objekt, falsche Feldtypen, unbrauchbare `guild_id`) → 400. Both modes play via
