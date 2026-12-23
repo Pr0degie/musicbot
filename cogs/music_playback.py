@@ -73,6 +73,11 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
             # keinen Zustand mehr schreiben (gleicher Race-Typ wie im
             # Leere-Queue-Cleanup).
             self._track_generation += 1
+            if not self.is_radio and not self._voice_healing:
+                # Die DM-Bridge hat den Song gestoppt und nichts läuft mehr.
+                # Bliebe das Flag stehen, reihte !p danach nur noch ein und der
+                # Watchdog griffe nie. Radio und Voice-Reparatur verwalten es selbst.
+                self.is_playing = False
             return
         if not self.queue:
             # Cleanup, _ended_np, Idle-Timer, Autoplay-Handoff.
