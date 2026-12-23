@@ -293,7 +293,7 @@ class RadioMixin:
     @commands.command(name="radio")
     async def radio_play(self, ctx, *, eingabe: str = None):
         """Spielt einen Internet-Radio-Stream. !radio <Nummer, Sendername oder URL>"""
-        stations = _load_stations()
+        stations = await asyncio.to_thread(_load_stations)
 
         if not eingabe:
             if not stations:

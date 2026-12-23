@@ -33,6 +33,12 @@ def _write_playlist(path: Path, tracks: list) -> None:
     atomic_write_text(path, json.dumps(tracks, ensure_ascii=False, indent=2))
 
 
+def _read_playlist(path: Path):
+    """Blockierendes Lesen – immer via asyncio.to_thread aufrufen."""
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def _saved_queues() -> list:
     """(Name, Titelanzahl) aller gespeicherten Queues, nach Name sortiert;
     Anzahl None bei unlesbarer Datei. Blockierend – via asyncio.to_thread."""
@@ -101,12 +107,11 @@ class QueuePersistenceMixin:
             safe_name = "last"
         else:
             path = PLAYLISTS_DIR / f"{safe_name}.json"
-        if not path.exists():
+        try:
+            tracks = await asyncio.to_thread(_read_playlist, path)
+        except FileNotFoundError:
             await ctx.send(t("error.queue_not_found", name=safe_name))
             return
-        try:
-            with open(path, encoding="utf-8") as f:
-                tracks = json.load(f)
         except (json.JSONDecodeError, UnicodeDecodeError, OSError):
             await ctx.send(t("error.playlist_invalid", name=safe_name))
             return

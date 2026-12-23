@@ -3,10 +3,12 @@ statt Traceback; valide (saveq-Format) laden exakt wie bisher."""
 
 import asyncio
 import json
+import threading
 
 import pytest
 
 import cogs.music_queue_io as qio
+import cogs.music_radio as radio_mod
 from cogs.music import MusicCommands
 from cogs.music_queue_io import _is_valid_playlist
 from conftest import FakeCtx, build_cog
@@ -122,3 +124,40 @@ def test_is_valid_playlist_accepts_pairs():
 @pytest.mark.parametrize("bad", [None, "text", 42, {}, [(1, 2)], [["a", "b"], None]])
 def test_is_valid_playlist_rejects(bad):
     assert _is_valid_playlist(bad) is False
+
+
+# ---------------------------------------------------------------------------
+# Datei-I/O gehört nicht auf den Event-Loop (ADR 0005)
+# ---------------------------------------------------------------------------
+
+def test_loadq_liest_die_datei_im_worker_thread(playlists_dir, monkeypatch):
+    write_playlist(playlists_dir, "mix", [[URL_A, "Song A"]])
+    threads = []
+    echt = json.load
+
+    def spy(f):
+        threads.append(threading.get_ident())
+        return echt(f)
+
+    monkeypatch.setattr(qio.json, "load", spy)
+    mc = build_cog()
+    mc.is_playing = True
+    load(mc, FakeCtx(), "mix")
+
+    assert list(mc.queue) == [(URL_A, "Song A")]
+    assert threads and threading.get_ident() not in threads
+
+
+def test_radio_liest_die_senderliste_im_worker_thread(monkeypatch):
+    threads = []
+
+    def spy():
+        threads.append(threading.get_ident())
+        return {}
+
+    monkeypatch.setattr(radio_mod, "_load_stations", spy)
+    ctx = FakeCtx()
+    asyncio.run(MusicCommands.radio_play.callback(build_cog(), ctx))
+
+    assert ctx.texts == [t("error.no_stations")]
+    assert threads and threading.get_ident() not in threads
