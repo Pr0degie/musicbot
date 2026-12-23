@@ -97,7 +97,14 @@ bot = MusicBot()
 install_sigint_handler(bot)
 # log_handler=None: Logging wird in utils/logger.py konfiguriert –
 # verhindert dass discord.py einen eigenen StreamHandler hinzufügt (doppelte Ausgabe).
-bot.run(TOKEN, log_handler=None)
+try:
+    bot.run(TOKEN, log_handler=None)
+except Exception:
+    # Ohne das stünde ein Startfehler (Token fehlt oder ist falsch, Port der
+    # DM-Bridge belegt) nur auf stderr – das Bot-Fenster schließt sich sofort,
+    # und in bot.log fände sich nichts davon.
+    logger.exception("[INIT] Bot mit Fehler beendet – beim Start meist der Token oder ein belegter Bridge-Port.")
+    raise
 # Schlusspunkt in bot.log: run() kehrt nur zurück, wenn der Bot wirklich unten
 # ist. Fehlt diese Zeile nach einem Strg+C, hing das Herunterfahren – steht sie
 # da, kommt alles Weitere im Fenster von start.bat (Terminate batch job/pause).
