@@ -58,6 +58,7 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] Radio läuft, Songs in der Queue: `!now 2` → Radio endet, Song 2 spielt sofort (kein „Reconnect …“, Sender kommt nicht zurück); dasselbe mit pausiertem Sender (`!x`, dann `!now 1`)
 - [ ] Radio läuft: `!eq flat` → nur die Bestätigung, Sender läuft ohne Unterbrechung weiter, `!q` zeigt keinen neuen Eintrag
 - [ ] Senderstart und Songstart (auch `!seek`, gerade ladender Song): die ersten Sekunden klingen **nicht** beschleunigt
+- [ ] `!radio <neue URL> Testsender` → „Neuer Sender … gespeichert“ erst nach ~5 s Ton; mit einer toten URL kommt keine Speicher-Meldung und `radio_stations.json` bleibt unverändert
 - [ ] Senderwechsel bei laufendem Radio (`!radio <andere Nr>`, mehrmals hintereinander) → neuer Sender spielt, **keine** Meldung „Stream konnte nicht gestartet werden (Voice-Client noch belegt)", kein „Reconnect …"; `/debug` zeigt danach `radio` = neuer Sender und `is_playing: true`
 
 ## Persistenz & Neustart

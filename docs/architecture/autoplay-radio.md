@@ -60,6 +60,6 @@ setzt es auf `None`. Das Stream-Ende eines gestoppten Players kommt aus dem Play
 nächste Sender `is_radio` schon wieder gesetzt hat – `is_radio` allein hielte den Senderwechsel für einen Abbruch
 (Reconnect über den neuen Sender, „Voice-Client noch belegt", Radio-Zustand weg bei laufendem Stream). Auch der
 wartende `_reconnect_radio` prüft die Session nach seiner 2-s-Pause.
-`!radio <Nr|Name>` → aus Liste. `!radio <url> [Name]` → spielt + speichert automatisch (kein Duplikat).
+`!radio <Nr|Name>` → aus Liste. `!radio <url> [Name]` → spielt; gespeichert wird (ohne Duplikat) erst, wenn der Stream 5 s Ton geliefert hat (`_save_station_when_stable`, gemessen ab `PlayerToken.first_packet_at`).
 `!stop` beendet Radio oder aktuelle Wiedergabe (Queue bleibt erhalten). Radio-Modus und Song-Modus schließen
 sich gegenseitig aus.

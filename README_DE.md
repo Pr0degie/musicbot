@@ -66,7 +66,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 | `!format <typ>` | Audioformat wechseln: `mp3` oder `webm` |
 | `!radio` | Senderliste anzeigen |
 | `!radio <nr/name>` | Sender abspielen |
-| `!radio <url> [Name]` | Stream abspielen & speichern |
+| `!radio <url> [Name]` | Stream abspielen & speichern (sobald er einige Sekunden lief) |
 | `!radio delete <nr/name>` | Sender löschen |
 | `!radio rename <nr/name> <neuer name>` | Sender umbenennen |
 | `!stop` | Wiedergabe/Radio stoppen (Queue bleibt erhalten) |

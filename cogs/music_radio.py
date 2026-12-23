@@ -30,6 +30,11 @@ RADIO_STATIONS_FILE = Path("radio_stations.json")
 # der sich verbindet und sofort wieder abbricht, endlos neu verbunden.
 RADIO_STABLE_SECONDS = 60
 RADIO_MAX_RECONNECTS = 3
+# Erst wenn ein neuer Sender so lange hörbar lief, landet er in radio_stations.json.
+RADIO_SAVE_AFTER_SECONDS = 5
+RADIO_SAVE_POLL_SECONDS = 0.5
+# Kommt so lange kein stabiler Ton zustande, wird er nicht mehr gespeichert.
+RADIO_SAVE_GIVE_UP_SECONDS = 60
 
 
 def _write_stations(stations: dict) -> None:
@@ -64,6 +69,22 @@ def _load_stations() -> dict:
     if len(stations) != len(data):
         _backup_broken_stations(f"{len(data) - len(stations)} unbrauchbare Einträge ignoriert")
     return stations
+
+
+def _add_station(name: str, url: str):
+    """Hängt einen Sender an die aktuelle Liste an und gibt seine Nummer zurück,
+    None wenn die URL schon drinsteht. Blockierend – via asyncio.to_thread."""
+    stations = _load_stations()
+    if any(entry["url"] == url for entry in stations.values()):
+        return None
+    key = base_key = name.lower().replace(" ", "").replace("-", "")
+    n = 2
+    while key in stations:
+        key = f"{base_key}{n}"
+        n += 1
+    stations[key] = {"name": name, "url": url}
+    _write_stations(stations)
+    return len(stations)
 
 
 def _backup_broken_stations(grund: str) -> None:
@@ -111,8 +132,8 @@ class RadioMixin:
     async def _play_radio_stream(self, ctx, url: str, name: str) -> bool:
         """Startet einen Internet-Radio-Stream direkt über FFmpeg (kein yt_dlp).
 
-        Gibt True zurück wenn der Stream gestartet wurde – radio_play persistiert
-        neue Sender nur dann.
+        Gibt True zurück wenn der Player gestartet wurde. Ob die URL wirklich Ton
+        liefert, zeigt sich erst danach (_save_station_when_stable).
         """
         if not ctx.voice_client or not ctx.voice_client.is_connected():
             await ctx.send(t("error.no_voice_connected"))
@@ -152,9 +173,9 @@ class RadioMixin:
             return False
         # Uhr des Players erst beim ersten Paket: ein Sender braucht ~0,5 s bis
         # zum ersten Ton, die schöbe der Player sonst ohne Pause nach.
-        source = start_clock_at_first_packet(source)
-
         token = PlayerToken()
+        source = start_clock_at_first_packet(source, token)
+
         self._radio_session = token
 
         def after_radio(error):
@@ -254,6 +275,23 @@ class RadioMixin:
             self.is_playing = False
             tasks.spawn(ctx.send(t("radio.stream_interrupted"), delete_after=30), "stream_interrupted")
 
+    async def _save_station_when_stable(self, ctx, url, name):
+        """Speichert einen neuen Sender, sobald sein Stream RADIO_SAVE_AFTER_SECONDS
+        am Stück Ton geliefert hat. Bricht er vorher ab, zählt der Reconnect von
+        vorn; wird er beendet oder abgelöst, wird nichts gespeichert."""
+        give_up = time.monotonic() + RADIO_SAVE_GIVE_UP_SECONDS
+        while self.is_radio and self.radio_stream_url == url and time.monotonic() < give_up:
+            vc = ctx.voice_client
+            heard_since = self._radio_session.first_packet_at if self._radio_session else None
+            if (heard_since is not None and vc and (vc.is_playing() or vc.is_paused())
+                    and time.monotonic() - heard_since >= RADIO_SAVE_AFTER_SECONDS):
+                num = await asyncio.to_thread(_add_station, name, url)
+                if num is not None:
+                    await ctx.send(t("radio.station_saved", name=name, num=num))
+                return
+            await asyncio.sleep(RADIO_SAVE_POLL_SECONDS)
+        logger.info(f"[Radio] Sender nicht gespeichert – der Stream lief nicht lange genug: {name}")
+
     async def _reconnect_radio(self, ctx, session=None) -> None:
         """Versucht einen abgebrochenen Radio-Stream neu zu verbinden.
 
@@ -346,7 +384,7 @@ class RadioMixin:
         if not await self._ensure_voice(ctx):
             return
 
-        new_station = None  # (key, entry) – wird erst nach erfolgreichem Stream-Start persistiert
+        is_new = False
         if eingabe.startswith("http"):
             parts = eingabe.split(None, 1)
             url = parts[0]
@@ -359,18 +397,9 @@ class RadioMixin:
             if not await enforce_url_policy(ctx, url):
                 return
 
-            # Sender vormerken falls noch nicht vorhanden – gespeichert wird
-            # erst NACH erfolgreichem Stream-Start, damit kaputte oder
-            # abgelehnte URLs nicht in radio_stations.json landen.
-            existing = next((v for v in stations.values() if v["url"] == url), None)
-            if existing is None:
-                key = name.lower().replace(" ", "").replace("-", "")
-                # Eindeutigen Key sicherstellen
-                base_key, n = key, 2
-                while key in stations:
-                    key = f"{base_key}{n}"
-                    n += 1
-                new_station = (key, {"name": name, "url": url})
+            # Gespeichert wird erst, wenn der Stream eine Weile lief, damit
+            # kaputte oder abgelehnte URLs nicht in radio_stations.json landen.
+            is_new = all(v["url"] != url for v in stations.values())
         else:
             _, entry = self._resolve_station_entry(eingabe, items)
             if entry is None:
@@ -401,8 +430,5 @@ class RadioMixin:
 
         self._radio_reconnect_count = 0
         started = await self._play_radio_stream(ctx, url, name)
-        if started and new_station:
-            key, entry = new_station
-            stations[key] = entry
-            await asyncio.to_thread(_write_stations, stations)
-            await ctx.send(t("radio.station_saved", name=name, num=len(stations)))
+        if started and is_new:
+            tasks.spawn(self._save_station_when_stable(ctx, url, name), "station_save")

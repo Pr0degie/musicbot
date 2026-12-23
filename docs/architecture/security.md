@@ -11,8 +11,8 @@ in Tests) → [ADR 0004](../adr/0004-security-flags-default-altverhalten.md). Di
   <url>` (vor der ersten yt_dlp-Abfrage), `!next url||titel`, `!radio <url>`, `!pl add <name> <url>` und `!pl import <url>`. Nur http/https; Hostname darf nach DNS-Resolve nicht auf
   nicht öffentliche IPs zeigen (privat, loopback, link-local, Carrier-Grade-NAT 100.64.0.0/10 – dort liegen
   Tailscale-Adressen –, Multicast, reserviert; `_is_internal`). `warn` spielt wie bisher + Warnung in Log/Channel; `block` lehnt mit
-  i18n-Meldung ab. Nicht auflösbare Hosts gelten als ok (Stream scheitert ohnehin). `!radio` persistiert neue
-  Sender erst **nach** erfolgreichem Stream-Start (`_play_radio_stream` → `bool`).
+  i18n-Meldung ab. Nicht auflösbare Hosts gelten als ok (Stream scheitert ohnehin). `!radio` speichert neue
+  Sender erst, wenn ihr Stream `RADIO_SAVE_AFTER_SECONDS` (5 s) Ton geliefert hat (`_save_station_when_stable`).
 - **`REQUIRE_SAME_VOICE`** = `false` (Default) | `true` — Wiedergabe-steuernde Commands (`!s`, `!stop`,
   `!clear`, `!eq`, `!seek`, `!now`, `!remove`, `!move`, `!shuffle`, `!x`, `!resume`, `!loop`, `!replay`) erfordern
   denselben Voice-Channel wie der Bot (`utils/checks.py` → `require_same_voice()`). Dasselbe gilt für die Buttons:

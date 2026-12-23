@@ -29,7 +29,7 @@ def stop_playback(voice_client) -> None:
     (getattr(voice_client, "stop_playing", None) or voice_client.stop)()
 
 
-def start_clock_at_first_packet(source):
+def start_clock_at_first_packet(source, token=None):
     """Lässt die Uhr des Players erst beim ersten Paket der Quelle loslaufen.
 
     discord.py startet die Uhr des AudioPlayers, bevor FFmpeg etwas liefert.
@@ -44,6 +44,9 @@ def start_clock_at_first_packet(source):
     Player wieder direkt aus der Quelle. Fehlen die Interna in einer anderen
     discord.py-Version oder hat die Quelle kein read() (Test-Fakes), bleibt
     alles wie bisher. Gibt die Quelle zurück.
+
+    token (PlayerToken, optional) bekommt dabei den Zeitpunkt des ersten Pakets
+    – der einzige Beleg, dass FFmpeg die Quelle wirklich öffnen konnte.
     """
     read = getattr(source, "read", None)
     if read is None:
@@ -52,6 +55,8 @@ def start_clock_at_first_packet(source):
     def first_read():
         data = read()
         del source.read   # ab jetzt wieder die Methode der Klasse
+        if data and token is not None:
+            token.first_packet_at = time.monotonic()
         player = threading.current_thread()
         if data and isinstance(player, AudioPlayer) and hasattr(player, "_start") and hasattr(player, "loops"):
             player._start = time.perf_counter()
@@ -72,10 +77,11 @@ class PlayerToken:
     Player-Thread) darf dann nichts mehr am Wiedergabe-Zustand anfassen – der
     gehört bereits dem neuen Track.
     """
-    __slots__ = ("discarded",)
+    __slots__ = ("discarded", "first_packet_at")
 
     def __init__(self):
         self.discarded = False
+        self.first_packet_at = None   # time.monotonic() des ersten Pakets (nur Radio)
 
 
 _safe_recv_cls = None

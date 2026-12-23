@@ -66,7 +66,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 | `!format <type>` | Switch audio format: `mp3` or `webm` |
 | `!radio` | Show station list |
 | `!radio <nr/name>` | Play station |
-| `!radio <url> [name]` | Play & save stream |
+| `!radio <url> [name]` | Play & save stream (once it has run for a few seconds) |
 | `!radio delete <nr/name>` | Delete station |
 | `!radio rename <nr/name> <new name>` | Rename station |
 | `!stop` | Stop playback/radio (queue is preserved) |
