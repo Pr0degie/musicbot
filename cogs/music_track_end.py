@@ -217,17 +217,13 @@ class TrackEndMixin:
                 self.queue.appendleft((url, title))
                 retry = True
                 logger.warning(f"[Stream-Retry] Auch der zweite Versuch schlug fehl – letzter Anlauf als Download: {title}")
-                asyncio.run_coroutine_threadsafe(
-                    ctx.send(t("error.stream_download_fallback", title=title)), self.bot.loop
-                )
+                tasks.spawn(ctx.send(t("error.stream_download_fallback", title=title)), "stream_download_fallback")
         elif url == self._force_download_url and (error or elapsed < 2.0):
             # Auch die heruntergeladene Datei stirbt sofort → endgültig aufgeben.
             self._force_download_url = None
             self._stream_retry_url = None
             logger.warning(f"[Stream-Retry] Download-Fallback spielte ebenfalls nicht – gebe auf: {title}")
-            asyncio.run_coroutine_threadsafe(
-                ctx.send(t("error.stream_giveup", title=title)), self.bot.loop
-            )
+            tasks.spawn(ctx.send(t("error.stream_giveup", title=title)), "stream_giveup")
         return retry
 
     def _clear_markers_after_clean_end(self, run, error, elapsed, retry):

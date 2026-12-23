@@ -243,15 +243,12 @@ class RadioMixin:
             logger.info("[Radio] Stream unerwartet beendet (kein Fehler) – Reconnect wird versucht.")
         if self._radio_should_reconnect(ran_seconds):
             logger.info(f"[Radio] Reconnect {self._radio_reconnect_count}/{RADIO_MAX_RECONNECTS} für {name}")
-            asyncio.run_coroutine_threadsafe(self._reconnect_radio(ctx, token), self.bot.loop)
+            tasks.spawn(self._reconnect_radio(ctx, token), "reconnect_radio")
         else:
             logger.warning(f"[Radio] Max. Reconnect-Versuche für {name} erreicht.")
             self.is_radio = False
             self.is_playing = False
-            asyncio.run_coroutine_threadsafe(
-                ctx.send(t("radio.stream_interrupted"), delete_after=30),
-                self.bot.loop,
-            )
+            tasks.spawn(ctx.send(t("radio.stream_interrupted"), delete_after=30), "stream_interrupted")
 
     async def _reconnect_radio(self, ctx, session=None) -> None:
         """Versucht einen abgebrochenen Radio-Stream neu zu verbinden.
