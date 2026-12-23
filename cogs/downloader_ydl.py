@@ -15,6 +15,9 @@ from utils.paths import DATA_DIR
 DOWNLOAD_DIR = DATA_DIR / "downloads"
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
+# So viele Titel werden aus einer Playlist höchstens eingereiht.
+PLAYLIST_LIMIT = 150
+
 # Marker in yt_dlp-Fehlermeldungen, die nach Authentifizierung verlangen. Nur
 # dann lohnt der Zweitversuch mit Cookies – bei Netzwerk-/Format-Fehlern würde
 # er nur Zeit kosten. Siehe _needs_cookies() → [ADR 0010].
@@ -247,7 +250,10 @@ class YdlMixin:
         if kind == "url":
             return yt_dlp.YoutubeDL({**by_url, "noplaylist": True, "extract_flat": False})
         if kind == "playlist":
-            return yt_dlp.YoutubeDL({**by_url, "noplaylist": False, "extract_flat": "in_playlist"})
+            # Einer mehr als erlaubt, damit die Limit-Meldung noch kommt. Ohne
+            # Grenze läuft eine Riesenliste in den Timeout.
+            return yt_dlp.YoutubeDL({**by_url, "noplaylist": False, "extract_flat": "in_playlist",
+                                     "playlistend": PLAYLIST_LIMIT + 1})
         raise ValueError(f"Unbekannter yt_dlp-Typ: {kind}")
 
     def _init_ydl(self):

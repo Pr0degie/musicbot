@@ -19,6 +19,7 @@ from utils.logger import logger
 from utils.tasks import spawn
 from utils.voice import connect_voice, stop_playback
 from utils.i18n import t
+from utils.link_play import without_mix
 from utils.paths import DATA_DIR
 from utils.url_check import enforce_url_policy
 from utils.checks import check_same_voice, require_same_voice, require_admin
@@ -26,6 +27,7 @@ from utils.ffmpeg import ffmpeg_header_opts, stderr_tail, classify_ffmpeg_error
 from utils.text import clean_title, parse_time, progress_bar
 from discord.ext import commands, tasks
 from cogs.downloader import Downloader
+from cogs.downloader_ydl import PLAYLIST_LIMIT
 from utils.autoplay import choose_autoplay_candidate, entry_url, select_autoplay_candidates, yt_video_id
 from cogs.presets import EQ_PRESETS
 from cogs.music_radio import RadioMixin
@@ -82,7 +84,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
     """
 
     # Maximale Anzahl an Titeln die aus einer Playlist eingelesen werden.
-    HARD_PLAYLIST_LIMIT = 150
+    HARD_PLAYLIST_LIMIT = PLAYLIST_LIMIT
     # Sekunden ohne User im Channel bevor der Bot den Channel verlässt.
     AUTO_LEAVE_SECONDS = 300
     # Sekunden ohne Wiedergabe (Queue leer, kein Autoplay) bevor der Bot den
@@ -474,6 +476,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             await ctx.send(t("error.p_usage"))
             return
         logger.info(f"[p] Eingabe erhalten: {eingabe}")
+        eingabe = without_mix(eingabe)
 
         # Einreihen darf jeder – aber bei laufendem Radio beendet !p den Sender
         # (Radio-Übernahme). Das ist ein Wiedergabe-Stopp → REQUIRE_SAME_VOICE.
@@ -528,7 +531,9 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
 
         if "entries" in info:
             entries = info["entries"]
-            await ctx.send(t("status.playlist_detected", title=info.get("title", t("misc.unnamed_playlist")), count=len(entries)))
+            # entries ist auf PLAYLIST_LIMIT + 1 gekappt, playlist_count nennt die echte Länge.
+            await ctx.send(t("status.playlist_detected", title=info.get("title", t("misc.unnamed_playlist")),
+                             count=info.get("playlist_count") or len(entries)))
             added_count = 0
             for entry in entries:
                 if added_count >= self.HARD_PLAYLIST_LIMIT:

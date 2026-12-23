@@ -10,8 +10,9 @@ from cogs.basic import BasicCommands
 from cogs.music import MusicCommands
 from cogs.dm_bridge import DMBridge
 from cogs.voice_listen import VoiceListen
-from config import ONLINE_CHANNEL_ID, TOKEN
+from config import LINK_CHANNEL_ID, ONLINE_CHANNEL_ID, TOKEN
 from discord.ext import commands
+from utils.link_play import bare_youtube_link
 from utils.logger import logger
 from utils.shutdown import install_sigint_handler
 from utils.tasks import spawn
@@ -66,6 +67,11 @@ class MusicBot(commands.Bot):
         # Wenn jemand nur "!" schreibt, wird es als "!help" behandelt.
         if message.content.strip() == "!":
             message.content = "!help"
+        elif LINK_CHANNEL_ID and message.channel.id == LINK_CHANNEL_ID:
+            # Im Bot-Channel reicht der nackte YouTube-Link, ohne !p davor.
+            url = bare_youtube_link(message.content)
+            if url:
+                message.content = f"!p {url}"
         await self.process_commands(message)
 
     async def on_ready(self):

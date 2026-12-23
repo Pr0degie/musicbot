@@ -105,6 +105,10 @@ ADMIN_ROLE_ID = _parse_role_id(os.getenv("ADMIN_ROLE_ID", ""))
 # „bin online“ (utils/online_notice.py). 0/leer (Default) = keine Nachricht.
 ONLINE_CHANNEL_ID = _parse_role_id(os.getenv("ONLINE_CHANNEL_ID", ""))
 
+# In diesem Kanal spielt ein nackter YouTube-Link ohne !p (utils/link_play.py).
+# Leer (Default) = der Kanal aus ONLINE_CHANNEL_ID, 0 = aus.
+LINK_CHANNEL_ID = _parse_role_id(os.getenv("LINK_CHANNEL_ID") or ONLINE_CHANNEL_ID)
+
 
 def _parse_max_mb(value) -> int:
     """Nicht-negative Ganzzahl in MB; leer oder ungültig → 0 (= Cleanup aus)."""
@@ -147,6 +151,10 @@ VOICE_CONTROL = _parse_bool(os.getenv("VOICE_CONTROL", "false"))
 # Entscheidet die Voice-Client-Klasse beim connect() – Änderung braucht einen
 # Neustart. false (Default) = der DM-Bot liefert die Sätze über die DM-Bridge.
 VOICE_OWN_LISTEN = _parse_bool(os.getenv("VOICE_OWN_LISTEN", "false"))
+
+# Beim Betreten eines Voice-Channels von selbst zuhören, ohne !listen on. Wirkt nur
+# mit VOICE_CONTROL. Von Hand ausgeschaltet bleibt es bis zum nächsten Start aus.
+VOICE_AUTO_LISTEN = _parse_bool(os.getenv("VOICE_AUTO_LISTEN", "true"))
 
 # Discord-User-ID des DM-Bots (KI-Dungeon-Master). Sitzt er im selben
 # Voice-Channel, hört dieser Bot NICHT selbst zu – ein zweites Whisper daneben
