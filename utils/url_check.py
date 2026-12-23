@@ -1,5 +1,5 @@
-"""SSRF-Schutz für vom User gelieferte URLs (!radio <url>, !next url||titel,
-!pl add <name> <url>, !pl import <url>).
+"""SSRF-Schutz für vom User gelieferte URLs (!p/!next/!now <url>,
+!next url||titel, !radio <url>, !pl add <name> <url>, !pl import <url>).
 
 check_url() ist bewusst synchron (DNS-Resolve blockiert) – Aufrufer im Event-Loop
 nutzen enforce_url_policy(), das den Resolve in einen Thread auslagert.

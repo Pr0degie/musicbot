@@ -63,8 +63,8 @@ def _parse_url_validation(value) -> str:
     return v if v in ("off", "warn", "block") else "warn"
 
 
-# SSRF-Schutz für !radio <url>, !next url||titel, !pl add <name> <url> und
-# !pl import <url> (utils/url_check.py):
+# SSRF-Schutz für !p/!next/!now <url>, !next url||titel, !radio <url>,
+# !pl add <name> <url> und !pl import <url> (utils/url_check.py):
 # off = kein Check, warn (Default) = spielt wie bisher + Warnung in Log/Channel,
 # block = URLs auf nicht öffentliche Adressen (privat, loopback, link-local,
 # Carrier-Grade-NAT/Tailscale, …) werden abgelehnt.

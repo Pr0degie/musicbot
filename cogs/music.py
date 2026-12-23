@@ -473,6 +473,9 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         # !p ein voller Handshake) statt dahinter. Scheitert der Join, läuft sie
         # ins Leere (start_early schluckt das Ergebnis).
         is_search = not eingabe.startswith("http")
+        # Vor der Abfrage: yt_dlp ruft jede http(s)-Adresse von diesem Rechner aus ab.
+        if not is_search and not await enforce_url_policy(ctx, eingabe):
+            return
         # Einfache Heuristik: Wenn "playlist?" oder "list=" in der URL steht,
         # ist es eine Playlist. Funktioniert für alle gängigen YouTube-Playlist-URLs.
         is_playlist = "playlist?" in eingabe or "list=" in eingabe
@@ -575,6 +578,9 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         Format: !next URL  oder  !next URL||Titel  oder  !next Suchbegriff"""
         # Wie bei !p: die Radio-Übernahme beendet den Sender → REQUIRE_SAME_VOICE.
         if self.is_radio and not await check_same_voice(ctx):
+            return
+        # URL||Titel prüft seinen URL-Teil unten selbst.
+        if eingabe.startswith("http") and "||" not in eingabe and not await enforce_url_policy(ctx, eingabe):
             return
         if not await self._ensure_voice(ctx):
             return
@@ -708,6 +714,8 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
         except ValueError:
             pass  # Kein Integer → weiter mit Suche/URL
 
+        if eingabe.startswith("http") and not await enforce_url_policy(ctx, eingabe):
+            return
         if not await self._ensure_voice(ctx):
             return
 
