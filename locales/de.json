@@ -80,8 +80,6 @@
   "status.next_with_alts": "⏭️ Als nächstes: **{title}**\n*Nicht das Richtige? Wähle eine Alternative:*\n{alts}",
   "status.playback_started": "▶️ Wiedergabe gestartet.",
   "status.autoplay_starting": "🔁 Autoplay startet...",
-  "status.now_playing_label": "🎶 Läuft gerade",
-  "status.paused_label": "⏸️ Pausiert",
   "status.loop_off": "➡️ Loop **aus**.",
   "status.loop_song": "🔂 Loop: **aktueller Song** wird wiederholt.",
   "status.loop_queue": "🔁 Loop: **gesamte Queue** wird wiederholt.",
