@@ -443,7 +443,3 @@ class VoiceListen(commands.Cog):
         # Einschaltbefehl eine ausdrückliche Ansage ist.
         if config.VOICE_OWN_LISTEN:
             await self._start_own_listening()
-
-
-async def setup(bot):
-    await bot.add_cog(VoiceListen(bot))
