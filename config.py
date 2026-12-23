@@ -9,9 +9,10 @@ load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 
 # Entweder cookiefile (Pfad zu einer exportierten cookies.txt) ODER Browser setzen.
-# cookiefile hat Vorrang. Beide leer → keine Cookie-Auth.
+# cookiefile hat Vorrang. Beide leer (Default) → keine Cookie-Auth: ein geratener
+# Browser ohne lesbares Profil ließe im Cookie-Modus jede Abfrage scheitern.
 YDL_COOKIES_FILE = os.getenv("YDL_COOKIES_FILE", "")
-YDL_BROWSER = os.getenv("YDL_BROWSER", "firefox")
+YDL_BROWSER = os.getenv("YDL_BROWSER", "")
 LANGUAGE = os.getenv("LANGUAGE", "en")
 
 # DM-Bridge: kleiner HTTP-Server, über den DM-Bot (das "Ohr+Hirn") diesem Bot

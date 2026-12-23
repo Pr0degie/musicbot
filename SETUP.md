@@ -43,7 +43,7 @@ Create a `.env` file in the project folder:
 DISCORD_TOKEN=your_token_here
 ```
 
-Optional cookie variables for YouTube authentication (→ section 4):
+Optional cookie variables for YouTube authentication — set one of the two, only if that source exists (→ section 4):
 
 ```
 YDL_COOKIES_FILE=/path/to/cookies.txt
@@ -69,7 +69,7 @@ DM_RESUME_SECONDS=5
 |---|---|
 | `DISCORD_TOKEN` | Discord bot token (required) |
 | `YDL_COOKIES_FILE` | Path to an exported `cookies.txt` — takes priority over browser extraction |
-| `YDL_BROWSER` | Browser for live cookie extraction (`firefox`, `chrome`, …; default `firefox`) — local only, not on headless servers. Only used once cookie mode kicks in (→ section 4) |
+| `YDL_BROWSER` | Browser for live cookie extraction (`firefox`, `chrome`, …; default empty = no browser cookies) — local only, not on headless servers. Only used once cookie mode kicks in (→ section 4) |
 | `LANGUAGE` | Bot language: `en` (default) or `de` |
 | `DM_BRIDGE_HOST` | DM-Bridge HTTP host. `127.0.0.1` (default) = localhost path mode; LAN/Tailscale IP or `0.0.0.0` = remote byte mode |
 | `DM_BRIDGE_PORT` | DM-Bridge HTTP port (default `8765`) |
@@ -96,8 +96,9 @@ ads, and yt-dlp must wait out the ad's skip time before the first audio byte
 cookieless startup is roughly 3 s instead of 13 s, at identical audio quality.
 
 So configuring cookies is **recommended but optional**: they are the safety net
-for the cases above. Without a configured cookie source those videos simply
-fail with YouTube's error message.
+for the cases above. No source is configured by default; without one those
+videos simply fail with YouTube's error message. To use browser cookies, set
+`YDL_BROWSER` (e.g. `firefox`) in `.env`.
 
 ### Server setup (recommended)
 

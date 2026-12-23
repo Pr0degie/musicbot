@@ -7,11 +7,18 @@ Mitglieder-Video – wird einmal mit Cookies wiederholt und der Modus bleibt an.
 """
 
 import asyncio
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
+from dotenv import dotenv_values
 
 import cogs.downloader_ydl as dlmod
 from cogs.downloader import Downloader
+
+REPO = Path(__file__).resolve().parent.parent
 
 
 def bare_downloader(cookie_mode=False):
@@ -202,3 +209,23 @@ def test_extract_info_async_timeout_is_not_retried(monkeypatch):
     with pytest.raises(asyncio.TimeoutError):
         asyncio.run(dl.extract_info_async("https://x/1", "main", timeout=0.05))
     assert dl._cookie_mode is False
+
+
+# --- Defaults (Audit 2026-12-23, B-03) ----------------------------------------
+
+def test_ohne_env_eintrag_gibt_es_keine_cookie_quelle(tmp_path):
+    """Ein Default „firefox" schaltete auch ohne Firefox-Profil in den
+    Cookie-Modus – danach scheiterte jede Extraktion."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("YDL_")}
+    env["PYTHONPATH"] = str(REPO)
+    code = ("import dotenv; dotenv.load_dotenv = lambda *a, **k: False; import config; "
+            "print(repr((config.YDL_COOKIES_FILE, config.YDL_BROWSER)))")
+    out = subprocess.run([sys.executable, "-c", code], env=env, cwd=tmp_path,
+                         capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "('', '')"
+
+
+def test_env_vorlage_setzt_keine_cookie_quelle():
+    """Wer .env.example kopiert, darf keine Quelle bekommen, die es nicht gibt."""
+    werte = dotenv_values(REPO / ".env.example")
+    assert not werte.get("YDL_COOKIES_FILE") and not werte.get("YDL_BROWSER")

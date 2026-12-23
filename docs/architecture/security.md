@@ -81,7 +81,7 @@ Bei Flag aus kehren alle drei zurück, ohne `ctx`/`interaction` anzufassen (kein
 
 ## YouTube Authentication (Cookies)
 
-Cookie config read from `.env` in `config.py` (`YDL_COOKIES_FILE`, `YDL_BROWSER` — Default `firefox`) and
+Cookie config read from `.env` in `config.py` (`YDL_COOKIES_FILE`, `YDL_BROWSER` — beide per Default leer, also keine Cookie-Quelle) and
 applied per yt_dlp instance by `Downloader._cookie_opts()`; `update_ydl()` only rebuilds the instances (e.g. after
 `!reloadcookies`, so a new `cookies.txt` is read). `cookiefile` takes priority over `cookiesfrombrowser`.
 Details → `SETUP.md`.

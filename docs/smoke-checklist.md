@@ -94,7 +94,7 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] Kein `[yt-dlp] visionos scheiterte …` bei normalen Songs; taucht es öfter auf → `FAST_PLAYER_CLIENTS` neu messen (ADR 0013)
 - [ ] Langer Track (> 20 min, z. B. Mix) → startet ohne 403; falls doch die TV-URL kommt, steht `[Stream] Warte …s bis YouTube die URL freigibt` im Log
 - [ ] Reihenfolge im Log: `[Progressiv] Starte Hintergrund-Download` erscheint **vor** `[Progressiv] Laufenden Download adoptiert` — der Frühstart per `prime_first_hit` greift und `resolve_track` adoptiert ihn (kein zweiter Download)
-- [ ] Alterssperre: bekanntes altersbeschränktes Video per `!p <URL>` → einmal `[Cookies] YouTube verlangt eine angemeldete Session (…)` + `[Cookies] Zweitversuch mit Cookies`, danach spielt der Track
+- [ ] Alterssperre (braucht `YDL_COOKIES_FILE` oder `YDL_BROWSER` in der `.env`): bekanntes altersbeschränktes Video per `!p <URL>` → einmal `[Cookies] YouTube verlangt eine angemeldete Session (…)` + `[Cookies] Zweitversuch mit Cookies`, danach spielt der Track
 - [ ] Nach diesem Umschalten laufen Folge-Tracks weiter (im Cookie-Modus, also wieder mit Werbepause — erwartet); erst ein Bot-Neustart geht zurück auf cookielos
 - [ ] `!reloadcookies` → Bestätigung nennt die Cookie-Quelle; danach steht der Cookie-Modus (nächster ungecachter Track wartet die Werbepause ab)
 

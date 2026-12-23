@@ -23,9 +23,11 @@ def test_ohne_vorlage_kein_fehler(tmp_path):
 
 def test_echte_vorlage_deckt_alle_config_keys_ab():
     """Jeder Key, den config.py liest, steht in .env.example – sonst sähe ihn
-    der Start-Hinweis nie."""
+    der Start-Hinweis nie. Ausnahme: YDL_COOKIES_FILE steht auskommentiert da,
+    weil ein kopierter Platzhalter-Pfad den Cookie-Modus kaputt macht."""
     import re
     from pathlib import Path
 
     gelesen = set(re.findall(r'os\.getenv\(\s*"([A-Z_]+)"', Path("config.py").read_text(encoding="utf-8")))
-    assert gelesen <= set(documented_keys(".env.example"))
+    assert gelesen - {"YDL_COOKIES_FILE"} <= set(documented_keys(".env.example"))
+    assert "# YDL_COOKIES_FILE=" in Path(".env.example").read_text(encoding="utf-8")

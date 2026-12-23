@@ -43,7 +43,7 @@ unverändert.
 DISCORD_TOKEN=dein_token_hier
 ```
 
-Optionale Cookie-Variablen für YouTube-Authentifizierung (→ Abschnitt 4):
+Optionale Cookie-Variablen für YouTube-Authentifizierung — eine von beiden setzen, und nur, wenn es die Quelle gibt (→ Abschnitt 4):
 
 ```
 YDL_COOKIES_FILE=/pfad/zur/cookies.txt
@@ -69,7 +69,7 @@ DM_RESUME_SECONDS=5
 |---|---|
 | `DISCORD_TOKEN` | Discord-Bot-Token (erforderlich) |
 | `YDL_COOKIES_FILE` | Pfad zu einer exportierten `cookies.txt` — hat Vorrang vor Browser-Extraktion |
-| `YDL_BROWSER` | Browser für Live-Cookie-Extraktion (`firefox`, `chrome`, …; Standard `firefox`) — nur lokal, nicht auf Servern ohne GUI. Greift erst, wenn der Cookie-Modus anspringt (→ Abschnitt 4) |
+| `YDL_BROWSER` | Browser für Live-Cookie-Extraktion (`firefox`, `chrome`, …; Standard leer = keine Browser-Cookies) — nur lokal, nicht auf Servern ohne GUI. Greift erst, wenn der Cookie-Modus anspringt (→ Abschnitt 4) |
 | `LANGUAGE` | Bot-Sprache: `en` (Standard) oder `de` |
 | `DM_BRIDGE_HOST` | DM-Bridge-HTTP-Host. `127.0.0.1` (Standard) = lokaler Pfad-Modus; LAN-/Tailscale-IP oder `0.0.0.0` = Remote-Byte-Modus |
 | `DM_BRIDGE_PORT` | DM-Bridge-HTTP-Port (Standard `8765`) |
@@ -97,8 +97,9 @@ ungecachten Track 5–6 s — cookielos startet ein Song in etwa 3 s statt 13 s,
 identischer Audioqualität.
 
 Cookies einzurichten ist daher **empfohlen, aber optional**: Sie sind das
-Sicherheitsnetz für die Fälle oben. Ohne konfigurierte Cookie-Quelle scheitern
-diese Videos einfach mit YouTubes Fehlermeldung.
+Sicherheitsnetz für die Fälle oben. Standardmäßig ist keine Quelle eingetragen;
+ohne sie scheitern diese Videos einfach mit YouTubes Fehlermeldung. Für
+Browser-Cookies `YDL_BROWSER` (z. B. `firefox`) in der `.env` setzen.
 
 ### Server-Setup (empfohlen)
 
