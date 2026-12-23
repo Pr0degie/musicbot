@@ -230,6 +230,14 @@ still), baut der Bot die Sprachverbindung selbst neu auf, setzt den Song an der
 aktuellen Stelle fort und schreibt einen kurzen Hinweis in den Chat
 (`🔌 … neu verbunden`).
 
+**Sprachsteuerung** (`VOICE_CONTROL=true`): Der Bot hört zu, sobald er in einem Voice-Channel ist
+(`VOICE_AUTO_LISTEN=false` = erst nach `!listen on` oder dem 🎙️-Knopf). Er transkribiert dabei alles,
+was im Channel gesprochen wird — sag den anderen Bescheid. Sätze ohne Weckwort stehen nur bei
+`!debug on` im Wortlaut im Log. Eigenes Weckwort: `VOICE_WAKE_WORDS=wort1,wort2`.
+
+**Links ohne `!p`** (`LINK_CHANNEL_ID=<Kanal-ID>`): In diesem Kanal reicht ein YouTube-Link als
+Nachricht, der Bot spielt ihn wie `!p`. Leer = derselbe Kanal wie `ONLINE_CHANNEL_ID`, `0` = aus.
+
 **Online-Nachricht** (`ONLINE_CHANNEL_ID=<Kanal-ID>`, standardmäßig aus): Nach jedem Start
 (auch nach `!restart`) schreibt der Bot einmal `🟢 Bin online` in diesen Kanal — praktisch,
 weil das Bot-Fenster minimiert startet. Die Nachricht geht stumm raus (keine

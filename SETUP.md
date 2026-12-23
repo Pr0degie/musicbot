@@ -224,6 +224,14 @@ If the network connection to Discord drops for a while (or the voice connection
 silently dies), the bot rebuilds the voice connection itself, resumes the song
 at the current position and posts a short note in chat (`🔌 … reconnected`).
 
+**Voice control** (`VOICE_CONTROL=true`): the bot listens as soon as it is in a voice channel
+(`VOICE_AUTO_LISTEN=false` = only after `!listen on` or the 🎙️ button). It transcribes everything
+said in the channel — let the others know. Sentences without the wake word are only logged verbatim
+with `!debug on`. Your own wake word: `VOICE_WAKE_WORDS=word1,word2`.
+
+**Links without `!p`** (`LINK_CHANNEL_ID=<channel id>`): in this channel a YouTube link on its own
+is enough, the bot plays it like `!p`. Empty = same channel as `ONLINE_CHANNEL_ID`, `0` = off.
+
 **Online message** (`ONLINE_CHANNEL_ID=<channel id>`, off by default): after every start
 (including `!restart`) the bot posts `🟢 I'm online` once in that channel — handy because
 the bot window starts minimized. The message is sent silently (no notification). For your

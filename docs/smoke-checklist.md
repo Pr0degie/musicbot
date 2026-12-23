@@ -110,6 +110,8 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] **Rauswurf-Schutz** (`MOVE_GUARD=true`, „Audit-Log anzeigen“): Musik läuft → zweiter Account trennt den Bot (Rechtsklick → *Trennen*) → binnen ~3 s wieder im Channel, Song setzt an der Hörposition fort, Chat „🔒 Rauswerfen darf mich nur der Bot-Owner …“. Owner trennt ihn → bleibt draußen, `[Move-Schutz] Owner hat mich rausgeworfen`. Zweiter Account `!l` → „🔒 Wegschicken darf mich nur der Bot-Owner.“; Owner-`!l` und Auto-Leave gehen ohne Rückkehr
 
 - [ ] **Ton kommt an** ([ADR 0015](adr/0015-davey-unter-0-2-gepinnt.md)): Song läuft und ist hörbar; ein zweiter Zuhörer tritt **während** der Wiedergabe bei bzw. verlässt den Channel und kommt wieder → hört den Song sofort. Stille bei grünem Ring = `davey`-Version in der venv prüfen
+- [ ] **Link ohne `!p`** (`LINK_CHANNEL_ID`, leer = `ONLINE_CHANNEL_ID`): im Bot-Channel nur einen YouTube-Link schicken → Song startet; Link mit Text daneben oder in einem anderen Kanal → nichts
+- [ ] **Mix-Link** (`!p https://www.youtube.com/watch?v=…&list=RD…`) → nur der eine Song startet; ein Link mit `list=PL…` lädt weiter die Playlist
 - [ ] **Online-Nachricht** (`ONLINE_CHANNEL_ID` gesetzt): nach `start.bat` und nach `!restart` genau eine stumme Nachricht im Kanal, `[INIT] Online-Nachricht gesendet in #…` im Log; mit `data/online_messages.txt` ein zufälliger Spruch daraus, ohne Datei der Standardtext; ein Gateway-Reconnect löst keine zweite aus
 
 ## Musik und DM-Bot (ADR 0016)
@@ -136,13 +138,18 @@ Voraussetzung: `VOICE_CONTROL=true` in der `.env`, Bot neu gestartet.
 - [ ] **Regression zur stop()-Falle:** Song läuft, `!s` drücken → Wiedergabe
       wechselt normal (bei aktivem eigenem Zuhören muss es danach weiterhören)
 - [ ] `!help` zeigt `!listen on|off`
+- [ ] 🎙️-Knopf auf der Karte: Klick → grün, noch ein Klick → grau, beides ohne Meldung im Chat; `!listen` zeigt denselben Knopf,
+      beide bleiben gleich
+- [ ] Nach dem Bot-Start `!j` (oder `!p`) → hört ohne Meldung von selbst zu (Knopf grün), Sprachbefehl geht; `!l`, dann `!j` → wieder an
+- [ ] `!listen off`, dann `!l` und `!j` → bleibt aus
 
 ### Eigenes Zuhören (VOICE_OWN_LISTEN=true, Neustart nötig)
 
-- [ ] `!j`, dann `!listen on` → "Lade Sprachmodell medium", danach Bestätigung
+- [ ] `!j`, dann `!listen on` → nach ein paar Sekunden „Ich höre jetzt zu“
 - [ ] `nvidia-smi` zeigt ~2,5 GB mehr belegten Speicher
 - [ ] "yo bot spiel mal Bohemian Rhapsody" sprechen → Bestätigung + Song
-- [ ] Normal weiterreden ohne Weckwort → nichts im Chat, `[STT]`-Zeilen nur in bot.log
+- [ ] Normal weiterreden ohne Weckwort → nichts im Chat, `[STT]`-Zeilen ohne Wortlaut in bot.log; mit `!debug on` steht der Satz im Terminal
+- [ ] „…, spiel Don't Stop Me Now“ → sucht den Song, stoppt nicht
 - [ ] Song läuft, `!s` drücken → danach **weiterhin** auf Sprache reagieren
       (das ist die stop()-Falle: `stop()` würde auch das Zuhören beenden)
 - [ ] DM-Bot in den Channel holen → Meldung über Quellenwechsel, `nvidia-smi`

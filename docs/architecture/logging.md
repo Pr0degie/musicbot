@@ -17,7 +17,8 @@ genau einer der beiden Listen steht — sonst verschwände eine neue Meldung sti
 `!debug on|off` (`cogs/basic.py`) schaltet zur Laufzeit via `set_console_mode()` um. Beim Start meldet
 `[Config]` (essential) die Keys aus `.env.example`, die in der eigenen `.env` fehlen und still auf Default
 laufen (`utils/env_check.py`, aufgerufen in `main.py` → `setup_hook`). **`bot.log` bekommt immer
-die volle Diagnose** — der File-Handler wird nie gefiltert.
+die volle Diagnose** — der File-Handler wird nie gefiltert. Eine Ausnahme beim Inhalt: Sätze ohne Weckwort stehen
+nur bei `!debug on` im Wortlaut darin ([sprachsteuerung.md](sprachsteuerung.md)).
 `_VoiceReconnectFilter` (attached to the `discord.voice_state` logger) downgrades the noisy code-1006
 reconnect message from ERROR to INFO and strips its traceback — discord.py auto-reconnects on idle channels
 are expected, so they're logged quietly instead of as a red stack trace (rewritten to a `[Voice] Verbindung kurz
@@ -54,7 +55,10 @@ Reihenfolge, die am wenigsten Log-Archäologie kostet:
    Kennzahlen, `--session -2` wählt den vorletzten Lauf derselben Datei, `-n` begrenzt (Default 80). Importiert `utils.logger` bewusst nicht (der Import würde rotieren).
 3. **Hängt etwas?** `py-spy dump --pid <pid>` zeigt alle Thread-Stacks des laufenden Prozesses, ohne ihn
    anzuhalten. Ein `audio-player`-Thread in `time.sleep` heißt: es wird gesendet — kommt trotzdem kein Ton, ist
-   die Sprachverbindung tot (→ `poller_dead` in `/debug`).
+   die Sprachverbindung tot (→ `poller_dead` in `/debug`). Steht der `MainThread` in `StreamHandler.emit`, ist
+   das Konsolenfenster angehalten (Titel „Auswählen MusicBot“) — Esc im Fenster löst es. Per Klick passiert das
+   nicht mehr, `_init_terminal()` in `utils/logger.py` schaltet QuickEdit ab; Markieren über das Fenstermenü hält
+   den Bot weiterhin an.
 4. **Alles gesund und trotzdem kein Ton?** Dann die Paketstände prüfen — in der Umgebung, aus der der Bot läuft
    (`venv\Scripts\python.exe -m pip list`, nicht das globale Python): ein `davey` ≥ 0.2 neben discord.py 2.7.1
    verschlüsselt an den Zuhörern vorbei ([ADR 0015](../adr/0015-davey-unter-0-2-gepinnt.md)).

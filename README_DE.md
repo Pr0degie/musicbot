@@ -19,7 +19,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 - Auto-Leave: Bot verlässt den Voice-Channel wenn alle User weg sind oder nach 2 h Inaktivität
 - Voice-Stabilität: Reconnect-Watchdog setzt die Wiedergabe nach Discord-Abbrüchen (Code 1006) fort; nach einem Netzabbruch baut der Bot die Sprachverbindung selbst neu auf und schreibt einen Hinweis in den Chat
 - Move-Schutz (optional): nur der Owner darf den Bot verschieben oder rauswerfen, alles andere macht er rückgängig
-- Sprachsteuerung („yo bot, spiel mal …") — optional, standardmäßig aus (`VOICE_CONTROL`, `!listen`)
+- Sprachsteuerung („yo bot, spiel mal …") — optional, standardmäßig aus (`VOICE_CONTROL`); eingeschaltet hört der Bot im Voice-Channel von selbst zu, Weckwort über `VOICE_WAKE_WORDS`
 
 ---
 
@@ -29,7 +29,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 
 | Befehl | Funktion |
 |---|---|
-| `!p <url/suche>` | Musik abspielen — YouTube-URL, Playlist oder Suchbegriff |
+| `!p <url/suche>` | Musik abspielen — YouTube-URL, Playlist oder Suchbegriff (im Bot-Channel reicht der Link allein, siehe `LINK_CHANNEL_ID`) |
 | `!next <url/suche>` | Song als nächsten in die Queue legen |
 | `!s` | Überspringen |
 | `!x` | Pause |
@@ -85,7 +85,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 | `!j` / `!l` | Voice-Channel beitreten / verlassen |
 | `!dm` | DM-Bridge-Status anzeigen (KI-Dungeon-Master-Audioausgabe) |
 | `!reloadcookies` | `cookies.txt` neu laden ohne Bot-Neustart |
-| `!listen on\|off` | Sprachsteuerung an/aus (setzt `VOICE_CONTROL=true` voraus) |
+| `!listen on\|off` | Sprachsteuerung an/aus, auch per 🎙️-Knopf (setzt `VOICE_CONTROL=true` voraus) |
 | `!debug on\|off` | Terminal-Ausgabe: volle Diagnose oder nur das Wesentliche (`bot.log` ist immer vollständig) |
 | `!restart` | Bot neu starten (nur Owner) — Windows: neues (minimiertes) Konsolenfenster, Linux: in-place |
 
@@ -125,6 +125,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 │   ├── music_controls.py      # Now-Playing-Karte + Buttons (Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop, Leeren, Favorit)
 │   ├── queue_view.py          # Paginierte Queue-Ansicht
 │   ├── playlist_view.py       # Playlist-Menü (!pl): Übersicht + Detailansicht mit Buttons
+│   ├── listen_view.py         # Zuhören-Knopf an der !listen-Nachricht
 │   └── help_view.py           # Paginierte !help-Ansicht
 ├── utils/                     # logger (Konsole + logs/bot.log), paths (data/, logs/), files.safe_unlink, i18n.t, voice, text, ffmpeg, checks, …
 ├── tools/

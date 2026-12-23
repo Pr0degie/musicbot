@@ -4,9 +4,9 @@ Schritt-für-Schritt-Anleitung für den ersten Praxistest von
 „yo bot, spiel mal …". Technischer Hintergrund →
 [ADR 0011](adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md).
 
-**Stand:** Der Code ist gebaut und automatisiert getestet (1101 Tests).
-Ungetestet ist bisher nur der echte Audio-Empfang aus einem laufenden
-Voice-Channel — genau dafür ist diese Liste da.
+**Stand 23.12.2026:** Eigenes Zuhören läuft live (Empfang, Weckwort, `!p`). Noch nicht
+durchgeklickt ist die Weiche zum DM-Bot (Teil 2). „yo bot" steht hier für das eigene
+Weckwort aus `VOICE_WAKE_WORDS`.
 
 ---
 
@@ -32,7 +32,8 @@ Fehlt diese Zeile, greift `VOICE_CONTROL=true` nicht. Dann `.env` prüfen.
 Das prüft Parser, Rechte und Command-Ausführung, bevor Audio ins Spiel kommt.
 
 - [ ] `!j` — Bot kommt in deinen Voice-Channel
-- [ ] `!listen on` — Bestätigung im Chat, im Terminal `[Voice-Listen] Aktiviert`
+- [ ] Der Bot hört von selbst zu (`VOICE_AUTO_LISTEN`): im Terminal `[Voice-Listen] Aktiviert`,
+      `!listen` zeigt „Mithören: an". Sonst `!listen on`
 - [ ] Deine Discord-ID holen: Rechtsklick auf dich selbst → **ID kopieren**
       (Entwicklermodus muss in den Discord-Einstellungen an sein)
 - [ ] In einem Terminal (Git Bash), `DEINE_ID` ersetzen:
@@ -58,7 +59,7 @@ Weitere Sätze zum Durchprobieren (jeweils `text` austauschen):
 | `wie war eigentlich dein Tag` | **nichts** — `{"status":"ignored","reason":"no_wake_word"}` |
 | `yo bot blablubb` | Rückfrage im Chat, kein Command |
 
-- [ ] Der Satz ohne Weckwort postet **nichts** in den Chat (nur `bot.log` bekommt eine `[STT]`-Zeile)
+- [ ] Der Satz ohne Weckwort postet **nichts** in den Chat (nur `bot.log` bekommt eine `[STT]`-Zeile, ohne den Wortlaut)
 
 ---
 
@@ -77,8 +78,8 @@ Ziel: sitzt der DM-Bot im Channel, lädt der Musikbot **kein eigenes Modell**.
 Ab jetzt gilt die Weiche. Prüfen:
 
 - [ ] Mit DM-Bot im Channel: `!listen on` → meldet „über DM-Bot", **kein**
-      „Lade Sprachmodell", `nvidia-smi` zeigt **keinen** zusätzlichen Speicher
-- [ ] DM-Bot verlässt den Channel → nach ~10 Sekunden „Lade Sprachmodell medium",
+      „Sprachmodell bereit" im Log, `nvidia-smi` zeigt **keinen** zusätzlichen Speicher
+- [ ] DM-Bot verlässt den Channel → nach ~10 Sekunden die Meldung über den Quellenwechsel,
       danach hört der Musikbot selbst zu
 - [ ] DM-Bot kommt zurück → **sofort** Meldung über den Quellenwechsel,
       `nvidia-smi` zeigt die ~2,5 GB wieder frei
@@ -90,7 +91,7 @@ Ab jetzt gilt die Weiche. Prüfen:
 Voraussetzung: DM-Bot ist **nicht** im Channel (sonst hört der Musikbot
 absichtlich nicht selbst).
 
-- [ ] `!j`, dann `!listen on` → „⏳ Lade Sprachmodell `medium`", nach ein paar
+- [ ] `!j`, dann `!listen on` → nach ein paar
       Sekunden die Bereitschaftsmeldung
 - [ ] `nvidia-smi` zeigt ~2,5 GB mehr belegt
 - [ ] **Sprich:** „yo bot, spiel mal Bohemian Rhapsody"
@@ -118,10 +119,11 @@ unabhängig vom Terminal-Modus). Alternativ `!debug on` für mehr im Terminal.
 | Symptom | Wahrscheinliche Ursache |
 |---|---|
 | Keine `[DMBridge] /command aktiv`-Zeile beim Start | `VOICE_CONTROL` nicht `true`, oder Bot nicht neu gestartet |
-| `curl` antwortet `{"reason":"disabled"}` | `!listen on` fehlt |
+| `curl` antwortet `{"reason":"disabled"}` | Zuhören ist aus: Bot in keinem Channel oder von Hand ausgeschaltet → `!listen on` |
 | `curl` antwortet `{"reason":"unknown_user"}` | falsche User-ID |
 | `curl` antwortet `{"reason":"dm_speaking"}` | der DM-Bot spricht gerade — kurz warten |
-| Bot reagiert auf Sprache gar nicht, **`[STT]`-Zeilen im Log vorhanden** | Audio kommt an, nur das Weckwort wird nicht erkannt → sieh nach, was Whisper stattdessen verstanden hat |
+| Bot reagiert auf Sprache gar nicht, **`[STT]`-Zeilen im Log vorhanden** | Audio kommt an, nur das Weckwort wird nicht erkannt → `!debug on`, noch einmal sprechen: dann steht im Log, was Whisper stattdessen verstanden hat (sonst ohne Wortlaut) |
+| Warnung `[STT] Empfangene Sprache nicht lesbar` | Die Entschlüsselung (DAVE) klappt nicht → der Grund steht in der Zeile; `davey`-Version in der venv prüfen ([ADR 0015](adr/0015-davey-unter-0-2-gepinnt.md)) |
 | Bot reagiert nicht, **keine `[STT]`-Zeilen** | es kommt kein Audio an → das ist der Punkt, an dem `discord-ext-voice-recv` das Problem wäre |
 | „Sprachmodell konnte nicht geladen werden" | GPU/CUDA-Problem. Notfalls `VOICE_STT_ALLOW_CPU=true` (kostet dann CPU-Leistung beim Spielen) |
 | Er schneidet dich mitten im Satz ab | `VOICE_SILENCE_MS` erhöhen (Default 800) |
@@ -140,5 +142,5 @@ unabhängig vom Terminal-Modus). Alternativ `!debug on` für mehr im Terminal.
   im Transkript ein `POST /command` mit `Content-Type: application/json` abgesetzt werden — Payload und Auth stehen
   in `cogs/dm_bridge.py` (`_handle_command`, `_secret_ok`). Solange
   das fehlt, hört der Musikbot immer selbst zu, wenn er allein im Channel ist.
-- **Weckwörter müssen in beiden Repos gleich sein.** Ändere `VOICE_WAKE_WORDS`
-  nie nur auf einer Seite, sonst reagiert der Bot einfach nicht mehr.
+- **Weckwörter müssen in beiden Repos gleich sein**, sobald der DM-Bot Sätze schickt.
+  Ändere `VOICE_WAKE_WORDS` dann nie nur auf einer Seite, sonst reagiert der Bot einfach nicht mehr.

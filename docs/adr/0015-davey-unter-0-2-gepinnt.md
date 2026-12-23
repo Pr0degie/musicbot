@@ -28,6 +28,7 @@ Bibliothek bei jeder Neuinstallation wieder auf die neueste Version höbe.
 
 ## Konsequenzen
 
+- Seit 23.12.2026 hängt auch der Sprachempfang daran: `cogs/voice_sink.py` entschlüsselt über `dave_session.decrypt()`.
 - Der Pin wird erst gelöst, wenn eine discord.py-Version `davey` 0.2 unterstützt (#10548) — dann beide zusammen
   anheben und mit einem zweiten Zuhörer prüfen, der **nach** Wiedergabestart beitritt (dort bricht der Ton zuerst).
 - „Grüner Ring, kein Ton" hat damit drei bekannte Ursachen: Gateway-Abbruch, toter Voice-Poller

@@ -19,7 +19,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 - Auto-leave: bot leaves voice when all users go, or after 2 h of inactivity
 - Voice stability: reconnect watchdog recovers playback after Discord drops (code 1006); after a network outage the bot rebuilds the voice connection itself and posts a note in chat
 - Move guard (optional): only the owner may move or kick the bot, anyone else's move or kick gets undone
-- Voice control ("yo bot, play …") — optional, off by default (`VOICE_CONTROL`, `!listen`)
+- Voice control (German: "yo bot, spiel …") — optional, off by default (`VOICE_CONTROL`); once enabled the bot listens on its own in the voice channel, wake word via `VOICE_WAKE_WORDS`
 
 ---
 
@@ -29,7 +29,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 
 | Command | Description |
 |---|---|
-| `!p <url/search>` | Play music — YouTube URL, playlist or title search |
+| `!p <url/search>` | Play music — YouTube URL, playlist or title search (in the bot channel the link alone is enough, see `LINK_CHANNEL_ID`) |
 | `!next <url/search>` | Queue a song as next |
 | `!s` | Skip |
 | `!x` | Pause |
@@ -85,7 +85,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 | `!j` / `!l` | Join / leave voice channel |
 | `!dm` | Show DM-bridge status (AI dungeon master audio output) |
 | `!reloadcookies` | Reload `cookies.txt` without restarting |
-| `!listen on\|off` | Voice control on/off (requires `VOICE_CONTROL=true`) |
+| `!listen on\|off` | Voice control on/off, also via the 🎙️ button (requires `VOICE_CONTROL=true`) |
 | `!debug on\|off` | Terminal output: full diagnostics or essentials only (`bot.log` is always complete) |
 | `!restart` | Restart bot (owner only) — new (minimized) console window on Windows, in-place on Linux |
 
@@ -125,6 +125,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   ├── music_controls.py      # Now-playing card + buttons (Back, Pause/Resume, Skip, Autoplay, Loop, Clear, Favorite)
 │   ├── queue_view.py          # Paginated queue view
 │   ├── playlist_view.py       # Playlist menu (!pl): overview + detail with buttons
+│   ├── listen_view.py         # Listen button on the !listen message
 │   └── help_view.py           # Paginated !help
 ├── utils/                     # logger (console + logs/bot.log), paths (data/, logs/), files.safe_unlink, i18n.t, voice, text, ffmpeg, checks, …
 ├── tools/

@@ -107,8 +107,9 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   `bot.dm_speaking` und der bewusst fehlende Rück-Callback → [ADR
   0008](adr/0008-dm-bridge-blocking-speak-ohne-callback.md); Musik danach → [ADR 0016](adr/0016-musik-nach-dm-sprachausgabe-fortsetzen.md).
 - **`cogs/voice_listen.py`** — `VoiceListen`: Sprachsteuerung, `handle_text()` als gemeinsamer Eingang
-  (DM-Bot-`/command` + eigenes Zuhören), `!listen on|off`; **`cogs/voice_sink.py`** — `SpeechSink`, einzige Datei
-  mit `voice_recv`-Import auf Modulebene. Dazu `utils/nl_parser.py` (Weckwort + Intents), `utils/pcm.py`
+  (DM-Bot-`/command` + eigenes Zuhören), `!listen on|off`, von selbst an beim Betreten (`VOICE_AUTO_LISTEN`);
+  **`views/listen_view.py`** — `ListenView`: 🎙️-Knopf an der `!listen`-Nachricht; **`cogs/voice_sink.py`** — `SpeechSink`
+  (Entschlüsselung, Dekodierung), einzige Datei mit `voice_recv`-Import auf Modulebene. Dazu `utils/nl_parser.py` (Weckwort + Intents), `utils/pcm.py`
   (48k-Stereo → 16k-Mono), `utils/speech_buffer.py` (`SpeakerBuffers`), `utils/stt.py` (faster-whisper) →
   [sprachsteuerung.md](architecture/sprachsteuerung.md).
 - **`utils/paths.py`** — `DATA_DIR` (`data/`: `downloads/`, `playlists/`, `last_queue.json`, `metadata_cache.json`,
@@ -148,6 +149,11 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   `start.bat` den Bot per `start` in einem **eigenen** Konsolenfenster: in einer Batch-Datei würde cmd.exe
   jedes Strg+C abfangen und `Terminate batch job (Y/N)?` fragen. Das Fenster startet minimiert und ohne
   Fokus (`start /min`, bei `!restart` `_background_startupinfo()` in `cogs/basic.py`).
+- **`utils/link_play.py`** — `bare_youtube_link()`: besteht eine Nachricht im Kanal `LINK_CHANNEL_ID` (leer = `ONLINE_CHANNEL_ID`,
+  0 = aus) nur aus einem YouTube-Video-Link, macht `on_message` in `main.py` daraus `!p <watch-URL>`. `&list=…` fällt weg
+  (ein Mix-Link spielt nur den Song), Playlist-Links gehen weiter über `!p`. `without_mix()` macht dasselbe für Mix-Links
+  (`list=RD…`, außer den festen `RDCLAK…`-Playlists) hinter `!p`: ein Mix ist endlos und lief in den Timeout. Andere
+  Playlists liest `playlist_ydl` nur bis `PLAYLIST_LIMIT` + 1 (`cogs/downloader_ydl.py`).
 - **`utils/online_notice.py`** — `announce_online(bot, channel_id)`: schreibt nach dem Start einmal stumm
   (`silent=True`) in den Kanal `ONLINE_CHANNEL_ID` (Default leer = aus) — einen zufälligen Spruch aus
   `data/online_messages.txt` (eine Zeile = ein Spruch, per `to_thread` gelesen), ohne Datei `status.online`. Hintergrund-Task aus dem ersten
@@ -155,7 +161,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   enden als `[INIT]`-Warnung, der Start läuft weiter.
 - **`views/music_controls.py`** — `MusicControlView`: die Now-Playing-Karte als Components-V2-Layout
   ([ADR 0012](adr/0012-now-playing-karte-components-v2.md)) mit ❌ oben rechts (= `!clear`) und der Zeile
-  Zurück / Pause-Fortsetzen (ein Umschalt-Button) / Skip / Autoplay / Loop, ⭐ rechts neben der Dauer-Zeile (Favorit: ☆ = nicht drin, ⭐ = drin, Button immer grau); Buttons spiegeln den Zustand
+  Zurück / Pause-Fortsetzen (ein Umschalt-Button) / Skip / Autoplay / Loop, darunter 🎙️ Zuhören (nur mit `VOICE_CONTROL`), ⭐ rechts neben der Dauer-Zeile (Favorit: ☆ = nicht drin, ⭐ = drin, Button immer grau); Buttons spiegeln den Zustand
   (`sync_state()`), jeder prüft `REQUIRE_SAME_VOICE`. `np_heading(title, info)` baut die Titelzeile
   (Künstler/Titel gedreht, Uploader, Link ohne Emojis). `UndoClearView`: Rückgängig-Button unter der
   Geleert-Meldung (30 s). Only current song

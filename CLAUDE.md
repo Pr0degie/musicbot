@@ -25,6 +25,9 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
   Zuhören `SafeVoiceRecvClient`, fixt den voice_recv-Crash beim Channel-Verlassen) → [ADR 0011](docs/adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md).
 - Gesprochene Befehle nur durch `VoiceListen.handle_text()`; synthetische Message statt `ctx.invoke`, `ctx.author`
   echtes `Member`; DM-Bot im Channel → kein eigenes Sprachmodell → [ADR 0011](docs/adr/0011-sprachsteuerung-ein-parser-zwei-eingaenge.md).
+- Sprachempfang: `SpeechSink` bleibt bei `wants_opus() = True` und entschlüsselt (DAVE) + dekodiert selbst – sonst beendet das
+  erste unlesbare Paket den Empfang; aus `write()` darf nie eine Exception hinaus. Gespräche ohne Weckwort nie im Wortlaut
+  loggen (nur bei `!debug on`) → [sprachsteuerung.md](docs/architecture/sprachsteuerung.md).
 - Track-Ende (`_on_track_end`): Marker-Reset **nach** dem Progressive-Resume-Schritt → [playback.md](docs/architecture/playback.md).
 - Track-Zustand komplett vor `vc.play()`, nach jedem Post-Play-await `_track_generation` prüfen → [ADR 0007](docs/adr/0007-track-zustand-vor-play-generationszaehler.md).
 - Musik während und nach `/speak`: nur `cogs/music_dm_resume.py` hält an und setzt fort (`_dm_hold` sperrt `play_next`); `/speak`
