@@ -205,3 +205,27 @@ def test_referenznachricht_wird_kopiert_nicht_veraendert(cog, member):
     kopie = copy.copy(original)
     kopie.content = "!p X"
     assert original.content == "!listen on"
+
+
+# --- Rückmeldung im Chat ----------------------------------------------------
+
+def test_gescheiterte_rueckmeldung_verhindert_den_befehl_nicht(cog, member):
+    """Fehlende Rechte oder ein Discord-5xx bei der Bestätigung: der Befehl
+    selbst läuft trotzdem."""
+    async def send(inhalt=None, **kwargs):
+        raise RuntimeError("Missing Permissions")
+
+    cog._reply_channel.send = send
+    ergebnis = run(cog.handle_text("Yo Bot, spiel mal Sandstorm.", user_id=member.id, source="bridge"))
+
+    assert ergebnis["status"] == "executed"
+    assert len(cog.bot.invoked) == 1
+
+
+@pytest.mark.parametrize("satz", ["Yo Bot, spiel mal ", "Yo Bot, wie geht's dir? "])
+def test_ueberlange_rueckmeldung_passt_in_eine_discord_nachricht(cog, member, satz):
+    """/command nimmt bis 4 KB an, Discord nur 2000 Zeichen pro Nachricht."""
+    run(cog.handle_text(satz + "la " * 1200, user_id=member.id, source="bridge"))
+
+    assert len(cog._reply_channel.gesendet) == 1
+    assert len(cog._reply_channel.gesendet[0]) <= 2000

@@ -41,6 +41,9 @@ BRIDGE_GONE_GRACE = 10.0
 # die GPU bemüht wird.
 RAUSCH_SCHWELLE_DBFS = -50.0
 
+# Länger darf eine Discord-Nachricht nicht sein (sonst 400).
+MAX_MESSAGE_CHARS = 2000
+
 # Whisper schreibt das Weckwort mit diesem Hinweis deutlich konsistenter.
 STT_PROMPT = "Yo Bot, spiel mal ein Lied."
 
@@ -98,8 +101,16 @@ class VoiceListen(commands.Cog):
         return None
 
     async def _antworten(self, text):
-        if self._reply_channel is not None:
+        """Rückmeldung in den Chat. Scheitert sie (Rechte, Discord-5xx), wird
+        das nur geloggt – der Befehl selbst hängt nicht an ihr."""
+        if self._reply_channel is None:
+            return
+        if len(text) > MAX_MESSAGE_CHARS:
+            text = text[:MAX_MESSAGE_CHARS - 1] + "…"
+        try:
             await self._reply_channel.send(text)
+        except Exception as e:
+            logger.warning(f"[Voice-Listen] Rückmeldung nicht gesendet: {type(e).__name__}: {e}")
 
     def _bridge_present(self) -> bool:
         """Sitzt der DM-Bot im selben Voice-Channel?
