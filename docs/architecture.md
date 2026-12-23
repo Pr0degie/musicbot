@@ -100,7 +100,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   `POST /command` (nur mit `VOICE_CONTROL`, → `VoiceListen.handle_text()`), `POST /speak` in **two transport modes**: (1) JSON `{"path", "guild_id"?}` →
   path mode (shared disk, localhost); (2) body with `Content-Type: audio/wav` (or `application/octet-stream`)
   + optional `X-DM-Guild-Id` header → byte mode (WAV bytes written to a `tempfile`, auto-deleted after
-  playback). Non-loopback requests must pass the secret via HMAC (`_secret_ok` → `hmac.compare_digest`, nur wenn ein Secret gesetzt ist); kaputte Eingaben (kein JSON-Objekt, falsche Feldtypen, unbrauchbare `guild_id`) → 400. Both modes play via
+  playback). Non-loopback requests must pass the secret in the `X-DM-Secret` header (`_secret_ok` → `hmac.compare_digest`, nur wenn ein Secret gesetzt ist); kaputte Eingaben (kein JSON-Objekt, falsche Feldtypen, unbrauchbare `guild_id`) → 400. Both modes play via
   `FFmpegOpusAudio` (same pattern as `_play_radio_stream`). `!dm` shows status. Blocking-`/speak`,
   `bot.dm_speaking` und der bewusst fehlende Rück-Callback → [ADR
   0008](adr/0008-dm-bridge-blocking-speak-ohne-callback.md).
@@ -171,7 +171,7 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   Zurück. Keine eigene Logik: Wiedergabe-Aktionen, Song-Suche und Import laufen als `!pl …`-Befehl im Namen des Klickenden
   (`_run_command`, derselbe Weg wie in `help_view.py`), der Rest über `pl_op_*` mit ephemerer Rückmeldung (Löschen und
   Umbenennen öffentlich). Nach jeder Aktion `_reload()` von der Platte – die Ansicht ist ein Schnappschuss.
-- **`views/queue_view.py`** — `QueueView`: paginated queue embed with Prev/Next buttons; receives
+- **`views/queue_view.py`** — `QueueView`: paginated queue text list with Prev/Next buttons; receives
   `queue_snapshot`, `current_track`, `loop_mode`, `autoplay_next_title` at construction. Footer summiert Dauern **nur aus dem
   Metadaten-Cache** (kein yt_dlp-Lookup); fehlen welche → `≥ Summe (n ohne Angabe)` als Untergrenze. Mit `music_cog`
   zusätzlich ein Auswahlmenü pro Seite (höchstens 25 Songs, Discord-Limit) samt „Entfernen"/„Als Nächstes"; die
