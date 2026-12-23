@@ -316,7 +316,13 @@ class VoiceListen(commands.Cog):
         if not self._buffers:
             return
         for user_id, pcm in self._buffers.due(time.monotonic()):
-            await self._verarbeite_segment(user_id, pcm)
+            try:
+                await self._verarbeite_segment(user_id, pcm)
+            except Exception as e:
+                # Ein Fehler in einem Segment (etwa eine gescheiterte
+                # Chat-Rückmeldung) darf den Loop nicht beenden: tasks.loop
+                # stoppt sonst endgültig, und das Zuhören wäre still aus.
+                logger.warning(f"[Voice-Listen] Segment nicht verarbeitet: {type(e).__name__}: {e}")
 
     async def _verarbeite_segment(self, user_id: int, pcm: bytes) -> None:
         """Ein fertiges Sprachsegment: Pegel prüfen, transkribieren, ausführen."""

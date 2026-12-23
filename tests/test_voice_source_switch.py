@@ -172,6 +172,25 @@ def test_listen_off_beendet_das_eigene_zuhoeren_und_gibt_das_modell_frei(cog_mit
 
 # --- Audio-Pfad -------------------------------------------------------------
 
+def test_fehler_in_einem_segment_beendet_den_flush_loop_nicht():
+    """tasks.loop stoppt bei einer Exception endgültig – das Zuhören wäre dann
+    still aus, obwohl _own_listening weiter True meldet."""
+    cog = baue_cog([FakeMember(1)])
+    cog._buffers = types.SimpleNamespace(due=lambda now: [(1, b"a"), (2, b"b")])
+    verarbeitet = []
+
+    async def segment(user_id, pcm):
+        if user_id == 1:
+            raise RuntimeError("Chat-Rückmeldung gescheitert")
+        verarbeitet.append(user_id)
+
+    cog._verarbeite_segment = segment
+
+    run(VoiceListen._flush_loop.coro(cog))
+
+    assert verarbeitet == [2], "das zweite Segment läuft trotz des Fehlers im ersten"
+
+
 def test_segment_laeuft_durch_stt_und_parser_bis_zum_befehl(monkeypatch):
     """Die ganze Kette ohne GPU und ohne voice_recv: die Transkription wird an
     ihrer Modulgrenze ersetzt."""
