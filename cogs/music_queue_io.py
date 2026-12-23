@@ -106,6 +106,8 @@ class QueuePersistenceMixin:
         for url, title in tracks:
             self.queue.append((url, clean_title(title)))   # alte Dateien tragen noch Roh-Titel
         await ctx.send(t("status.queue_loaded", name=safe_name, count=len(tracks)))
+        if await self._hint_no_voice(ctx):
+            return
         if not self.is_playing:
             if self.queue:
                 # Startet gleich → Download schon während des ctx.send anstoßen

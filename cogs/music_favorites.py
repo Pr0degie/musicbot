@@ -147,6 +147,8 @@ class FavoritesMixin:
         tracks = favs[:self.HARD_PLAYLIST_LIMIT]
         self.queue.extend(tracks)
         await ctx.send(t("status.favs_queued", count=len(tracks)))
+        if await self._hint_no_voice(ctx):
+            return
         if not self.is_playing:   # wie !loadq
             nxt_url, nxt_title = self.queue[0]
             self.dl.prime_first_hit(nxt_url, nxt_title)

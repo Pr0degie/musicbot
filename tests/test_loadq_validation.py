@@ -11,7 +11,7 @@ import cogs.music_queue_io as qio
 import cogs.music_radio as radio_mod
 from cogs.music import MusicCommands
 from cogs.music_queue_io import _is_valid_playlist
-from conftest import FakeCtx, build_cog
+from conftest import FakeCtx, FakeVoiceClient, build_cog
 from utils.i18n import t
 
 URL_A = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
@@ -51,7 +51,7 @@ def test_saveq_roundtrip_loads_unchanged(playlists_dir):
 
     loader = build_cog()
     loader.is_playing = True  # kein play_next-Autostart nötig
-    ctx = FakeCtx()
+    ctx = FakeCtx(FakeVoiceClient())
     load(loader, ctx, "mein mix")
 
     assert list(loader.queue) == [(URL_A, "Song A"), (URL_B, "Song B")]
@@ -101,7 +101,7 @@ def test_loadq_accepts_exactly_limit_entries(playlists_dir):
     write_playlist(playlists_dir, "voll", [[URL_A, f"Song {i}"] for i in range(limit)])
     mc = build_cog()
     mc.is_playing = True
-    ctx = FakeCtx()
+    ctx = FakeCtx(FakeVoiceClient())
 
     load(mc, ctx, "voll")
 

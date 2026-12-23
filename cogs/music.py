@@ -456,6 +456,15 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             return False
         return True
 
+    async def _hint_no_voice(self, ctx) -> bool:
+        """Für Befehle, die einreihen und starten, aber nicht selbst beitreten
+        (!loadq, !favs play, !replay): True, wenn der Bot in keinem Voice-Channel
+        ist – dann steht der Hinweis im Chat und der Start entfällt."""
+        if ctx.voice_client is not None:
+            return False
+        await ctx.send(t("status.queued_no_voice"))
+        return True
+
     @commands.command()
     async def p(self, ctx, *, eingabe: str = None):
         """Spielt eine URL, Playlist oder Suchbegriff. Bei Suche werden 3 Treffer zur Auswahl angezeigt."""
@@ -1012,6 +1021,8 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             lp_url, lp_title, *_ = self.last_played
             self.queue.appendleft((lp_url, lp_title))
             await ctx.send(t("status.replaying", title=lp_title))
+            if await self._hint_no_voice(ctx):
+                return
             if not self.is_playing:
                 self.is_playing = True
                 await self.play_next(ctx)

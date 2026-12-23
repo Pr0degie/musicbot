@@ -70,6 +70,7 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] Im Menü: 💾 Queue speichern und 📥 YouTube-Import (Eingabefenster) legen neue Playlists an; ✏️ Umbenennen; 🗑️ Löschen verlangt zweiten Klick („Wirklich löschen?"); mit `ADMIN_ROLE_ID` beides nur für Rolle/Owner
 - [ ] Textweg: `!pl play|shuffle|queue <name>`, `!pl add <name mit leerzeichen> <suche>`, `!pl remove <name> <nr>`, `!pl rename <alt> <neu>`, `!pl delete <name>`; `!pl save play` wird abgelehnt (reserviert)
 - [ ] Menü läuft nach 3 min ab → Buttons verschwinden, Liste bleibt stehen
+- [ ] Bot in keinem Voice-Channel: `!loadq <name>`, `!favs play`, `!replay` → Titel stehen in `!q`, Hinweis auf `!j`/`!resume`, kein Beitritt; nach `!j` + `!resume` spielt es
 - [ ] `!loadq last` → lädt die Queue der letzten Session (`data/last_queue.json`); `!saveq last` wird abgelehnt (reserviert); Start bleibt bewusst mit leerer Queue
 - [ ] `!debug on`/`!debug off` → Terminal wechselt zwischen voller Diagnose und „Wesentliches + Probleme" (in `off` erscheinen Songwechsel/Queue weiter, `[Prefetch]`/`[Progressiv]`/`[Resolve]` nicht); `bot.log` enthält in beiden Modi alles; `!debug` ohne Argument zeigt den Status
 - [ ] Bot-Start mit veraltetem yt-dlp → eine WARNING-Zeile `[yt-dlp] Version … verfügbar` (auch im Quiet-Modus); kein Auto-Update

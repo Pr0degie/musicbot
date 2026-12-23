@@ -178,7 +178,7 @@ def test_favs_list_play_and_remove(monkeypatch):
 
     async def run():
         cog = build_cog()
-        ctx = FakeCtx()
+        ctx = FakeCtx(FakeVoiceClient())
         await cog.favs.callback(cog, ctx)
         assert ctx.texts == [t("status.no_favs")]
 
@@ -214,7 +214,7 @@ def test_favs_play_starts_when_idle(monkeypatch):
         async def play_next(ctx):
             started.append(ctx)
         cog.play_next = play_next
-        ctx = FakeCtx()
+        ctx = FakeCtx(FakeVoiceClient())
         await cog.favs.callback(cog, ctx, "play")
         assert primed == ["u1"] and started == [ctx] and cog.is_playing
     asyncio.run(run())

@@ -8,7 +8,7 @@ import pytest
 
 import cogs.music_queue_io as qio
 from cogs.music import MusicCommands
-from conftest import FakeCtx, build_cog
+from conftest import FakeCtx, FakeVoiceClient, build_cog
 from utils.i18n import t
 
 URL_A = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
@@ -167,7 +167,7 @@ def test_loadq_appends_and_starts_playback_when_idle(playlists_dir):
     async def run():
         mc = build_cog()
         mc.queue.append(("https://x/alt", "Schon da"))
-        ctx = FakeCtx()
+        ctx = FakeCtx(FakeVoiceClient())
         play_next_calls = []
 
         async def fake_play_next(_ctx):
@@ -229,7 +229,7 @@ def test_loadq_last_loads_session_queue(playlists_dir, monkeypatch, tmp_path):
 
     async def run():
         mc = build_cog()
-        ctx = FakeCtx()
+        ctx = FakeCtx(FakeVoiceClient())
 
         async def noop(_ctx):
             pass
