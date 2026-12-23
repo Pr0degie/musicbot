@@ -14,6 +14,8 @@ TOKEN = os.getenv("DISCORD_TOKEN")
 YDL_COOKIES_FILE = os.getenv("YDL_COOKIES_FILE", "")
 YDL_BROWSER = os.getenv("YDL_BROWSER", "")
 LANGUAGE = os.getenv("LANGUAGE", "en")
+# Playlist hinter !baba. Leer (Default) = der Befehl sagt nur, dass sie fehlt.
+BABA_PLAYLIST_URL = os.getenv("BABA_PLAYLIST_URL", "").strip()
 
 # DM-Bridge: kleiner HTTP-Server, über den DM-Bot (das "Ohr+Hirn") diesem Bot
 # fertige Audiodateien zum Abspielen schickt. Localhost (Default) = Pfad-Modus

@@ -19,6 +19,7 @@
   "error.url_error": "❌ Failed to fetch information. Please check the URL.",
   "error.playlist_limit": "⚠️ Limit of {limit} tracks reached.",
   "status.queued_no_voice": "🔇 I'm not in a voice channel, so nothing is playing yet. Bring me in with `!j`, then start with `!resume`.",
+  "error.baba_unset": "❌ No playlist is configured for `!baba` (`BABA_PLAYLIST_URL` in `.env`).",
   "error.no_stations": "❌ No station list found (`radio_stations.json`). Add a station: `!radio <URL> [name]`.",
   "error.radio_usage": "❌ Usage: `!radio {subcmd} <number or name>`",
   "error.station_not_found": "❌ Station `{name}` not found. `!radio` shows the list.",

@@ -12,6 +12,8 @@ from collections import deque
 import aiohttp
 
 import psutil
+
+import config
 from utils.files import atomic_write_text
 from utils.logger import logger
 from utils.tasks import spawn
@@ -1093,6 +1095,9 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
 
     @commands.command(name="baba")
     async def baba(self, ctx):
-        """Spielt Babas Playlist ab. Kein Argument nötig – einfach !baba und los."""
-        await ctx.invoke(self.p, eingabe="https://www.youtube.com/playlist?list=PLhqD5zya16QavuozTOLCZ3Jn6gQu66Tvj")
+        """Spielt die Playlist aus BABA_PLAYLIST_URL (.env) ab – einfach !baba und los."""
+        if not config.BABA_PLAYLIST_URL:
+            await ctx.send(t("error.baba_unset"))
+            return
+        await ctx.invoke(self.p, eingabe=config.BABA_PLAYLIST_URL)
 

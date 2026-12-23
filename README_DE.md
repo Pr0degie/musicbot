@@ -78,7 +78,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 | `!score` | Top-10 der meistgespielten Songs |
 | `!fav` | Laufenden Song in die gemeinsamen Favoriten aufnehmen/entfernen (auch ⭐ auf der Karte) |
 | `!favs` | Favoriten anzeigen · `!favs play` reiht alle ein · `!favs remove <n>` |
-| `!baba` | Baba-Playlist abspielen |
+| `!baba` | Playlist aus `BABA_PLAYLIST_URL` (`.env`) abspielen |
 | `!text` | Songtext abrufen |
 | `!stats` | Bot-Statistiken (RAM, CPU, Cache) |
 | `!help` / `!h` | Befehlsübersicht (blätterbar) |

@@ -23,7 +23,7 @@ def run(coro):
 # --- Fakes ------------------------------------------------------------------
 
 class FakeMember:
-    def __init__(self, uid=111, name="Tobi", bot=False):
+    def __init__(self, uid=111, name="Mitglied", bot=False):
         self.id = uid
         self.display_name = name
         self.bot = bot

@@ -33,7 +33,7 @@ class FakeVC:
 
 def fake_bot(cogs, vcs):
     return types.SimpleNamespace(
-        user="EarRape#8961", latency=0.042, dm_speaking=False,
+        user="Musikbot#0000", latency=0.042, dm_speaking=False,
         voice_clients=vcs, get_cog=lambda name: cogs.get(name),
     )
 
@@ -94,5 +94,5 @@ def test_debug_nur_von_localhost():
         assert resp.status == 403
         resp = await bridge()._handle_debug(FakeRequest("127.0.0.1"))
         assert resp.status == 200
-        assert json.loads(resp.text)["bot"] == "EarRape#8961"
+        assert json.loads(resp.text)["bot"] == "Musikbot#0000"
     run(body())

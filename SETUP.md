@@ -71,6 +71,7 @@ DM_RESUME_SECONDS=5
 | `YDL_COOKIES_FILE` | Path to an exported `cookies.txt` — takes priority over browser extraction |
 | `YDL_BROWSER` | Browser for live cookie extraction (`firefox`, `chrome`, …; default empty = no browser cookies) — local only, not on headless servers. Only used once cookie mode kicks in (→ section 4) |
 | `LANGUAGE` | Bot language: `en` (default) or `de` |
+| `BABA_PLAYLIST_URL` | Playlist URL that `!baba` plays. Empty (default) = the command only says that none is set |
 | `DM_BRIDGE_HOST` | DM-Bridge HTTP host. `127.0.0.1` (default) = localhost path mode; LAN/Tailscale IP or `0.0.0.0` = remote byte mode |
 | `DM_BRIDGE_PORT` | DM-Bridge HTTP port (default `8765`) |
 | `DM_BRIDGE_SECRET` | Shared secret for DM-Bridge auth. Empty + `127.0.0.1` = no secret; **required** for any non-loopback host |

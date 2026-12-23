@@ -78,7 +78,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 | `!score` | Top 10 most played songs |
 | `!fav` | Add/remove the current song to/from the shared favorites (also ⭐ on the card) |
 | `!favs` | Show favorites · `!favs play` queues all · `!favs remove <n>` |
-| `!baba` | Play Baba playlist |
+| `!baba` | Play the playlist from `BABA_PLAYLIST_URL` (`.env`) |
 | `!text` | Fetch song lyrics |
 | `!stats` | Bot stats (RAM, CPU, cache) |
 | `!help` / `!h` | Command overview (paginated) |

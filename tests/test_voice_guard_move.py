@@ -21,7 +21,7 @@ from tests.conftest import build_cog
 
 BOT_ID = 42
 OWNER = types.SimpleNamespace(id=1, display_name="Owner")
-SEZGIN = types.SimpleNamespace(id=2, display_name="Sezgin")
+MITGLIED = types.SimpleNamespace(id=2, display_name="Mitglied")
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -159,7 +159,7 @@ async def moved(mc, g, me, src, dst):
 
 def test_fremder_move_wird_rueckgaengig_gemacht():
     mc, g, me, home, other = make()
-    g.entries = [entry(1, SEZGIN, other)]
+    g.entries = [entry(1, MITGLIED, other)]
     run(moved(mc, g, me, home, other))
     assert g.voice_client.moves == [home.id]
     assert g.me.voice.channel is home
@@ -212,7 +212,7 @@ def test_eigener_wechsel_wird_nicht_zurueckgedreht():
 def test_flag_aus_laesst_alles_zu(monkeypatch):
     mc, g, me, home, other = make()
     monkeypatch.setattr(mg.config, "MOVE_GUARD", False)
-    g.entries = [entry(1, SEZGIN, other)]
+    g.entries = [entry(1, MITGLIED, other)]
     run(moved(mc, g, me, home, other))
     assert g.voice_client.moves == []
 
@@ -245,7 +245,7 @@ def _basic():
 def test_j_von_anderen_verschiebt_nicht():
     _, g, _, home, other = make()
     g.voice_client.channel = home
-    ctx = JoinCtx(SEZGIN, other, g.voice_client)
+    ctx = JoinCtx(MITGLIED, other, g.voice_client)
     run(BasicCommands.join.callback(_basic(), ctx))
     assert g.voice_client.moves == []
     assert ctx.sent == [mg.t("error.move_owner_only")]
@@ -307,7 +307,7 @@ def test_rauswurf_kommt_zurueck_und_spielt_an_der_stelle_weiter(monkeypatch):
     async def go():
         mc, g, me, home, calls = await kicked_setup()
         monkeypatch.setattr(mc, "_elapsed_seconds", lambda: 61.0)
-        g.kicks = [entry(5, SEZGIN, None)]
+        g.kicks = [entry(5, MITGLIED, None)]
         await kick(mc, g, me, home)
         return mc, g, home, calls
     mc, g, home, calls = run(go())
@@ -362,7 +362,7 @@ def test_waehrend_der_reparatur_kein_rauswurf_schutz():
 
 def test_l_von_anderen_schickt_nicht_weg():
     _, g, _, home, _ = make()
-    ctx = JoinCtx(SEZGIN, home, g.voice_client)
+    ctx = JoinCtx(MITGLIED, home, g.voice_client)
     run(BasicCommands.leave.callback(_basic(), ctx))
     assert not g.voice_client.disconnected
     assert ctx.sent == [mg.t("error.leave_owner_only")]

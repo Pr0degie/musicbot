@@ -196,7 +196,7 @@ def test_segment_laeuft_durch_stt_und_parser_bis_zum_befehl(monkeypatch):
     ihrer Modulgrenze ersetzt."""
     pytest.importorskip("numpy")  # optionales Voice-Paket (requirements-voice.txt), wie test_pcm.py
     monkeypatch.setattr(config, "VOICE_BLOCKED_USER_IDS", frozenset())
-    sprecher = FakeMember(1, "Tobi")
+    sprecher = FakeMember(1, "Mitglied")
     cog = baue_cog([sprecher])
 
     gesendet = []
@@ -232,7 +232,7 @@ def test_segment_laeuft_durch_stt_und_parser_bis_zum_befehl(monkeypatch):
 def test_zu_leises_segment_erreicht_die_gpu_nicht(monkeypatch):
     """Rauschgate: Tastaturklicks und Lüfter sollen nichts kosten."""
     pytest.importorskip("numpy")  # optionales Voice-Paket (requirements-voice.txt), wie test_pcm.py
-    sprecher = FakeMember(1, "Tobi")
+    sprecher = FakeMember(1, "Mitglied")
     cog = baue_cog([sprecher])
     aufrufe = []
     cog._transcribe = lambda audio: aufrufe.append(audio) or "egal"
@@ -250,7 +250,7 @@ def test_fremde_bots_werden_mit_id_gemeldet(monkeypatch):
     von Hand suchen zu lassen, nennt der Bot sie - er sieht sie ohnehin."""
     monkeypatch.setattr(config, "DM_BOT_USER_ID", 0)
     eigener = FakeMember(42, "MusikBot", bot=True)
-    cog = baue_cog([FakeMember(1, "Tobi"),
+    cog = baue_cog([FakeMember(1, "Mitglied"),
                     FakeMember(DM_BOT_ID, "DungeonMaster", bot=True),
                     eigener])
     cog.bot.user = eigener

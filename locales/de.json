@@ -19,6 +19,7 @@
   "error.url_error": "❌ Fehler beim Abrufen der Informationen. Bitte überprüfe die URL.",
   "error.playlist_limit": "⚠️ Limit von {limit} Titeln erreicht.",
   "status.queued_no_voice": "🔇 Ich bin in keinem Voice-Channel, deshalb spielt noch nichts. Hol mich mit `!j` dazu und starte mit `!resume`.",
+  "error.baba_unset": "❌ Für `!baba` ist keine Playlist eingetragen (`BABA_PLAYLIST_URL` in der `.env`).",
   "error.no_stations": "❌ Keine Senderliste gefunden (`radio_stations.json`). Füge einen Sender hinzu: `!radio <URL> [Name]`.",
   "error.radio_usage": "❌ Verwendung: `!radio {subcmd} <Nummer oder Name>`",
   "error.station_not_found": "❌ Sender `{name}` nicht gefunden. `!radio` zeigt die Liste.",
