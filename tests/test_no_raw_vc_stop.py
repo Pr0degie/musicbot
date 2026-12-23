@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # utils/voice.py enthält den einzigen erlaubten rohen Aufruf.
 ERLAUBT = {ROOT / "utils" / "voice.py"}
 
-_RAW_STOP = re.compile(r"\b(?:voice_client|vc)\.stop\(\)")
+# Auch Varianten wie old_vc, dead_vc oder client – nicht aber self.stop() der Views.
+_RAW_STOP = re.compile(r"(?:\b|_)(?:vc|client)\.stop\(")
 
 
 def _quelldateien():
@@ -41,6 +42,18 @@ def _code_zeilen(pfad):
                 prosa.update(range(tok.start[0], tok.end[0] + 1))
     quelle = pfad.read_text(encoding="utf-8").splitlines()
     return [(nr, zeile) for nr, zeile in enumerate(quelle, 1) if nr not in prosa]
+
+
+@pytest.mark.parametrize("zeile, roh", [
+    ("vc.stop()", True),
+    ("ctx.voice_client.stop()", True),
+    ("old_vc.stop()", True),
+    ("client.stop()", True),
+    ("self.stop()", False),
+    ("vc.stop_playing()", False),
+])
+def test_muster_trifft_auch_andere_variablennamen(zeile, roh):
+    assert bool(_RAW_STOP.search(zeile)) is roh
 
 
 @pytest.mark.parametrize("pfad", list(_quelldateien()), ids=lambda p: p.name)

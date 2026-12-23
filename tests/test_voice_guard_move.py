@@ -389,3 +389,18 @@ def test_kein_rohes_disconnect_ausserhalb_von_utils_voice():
                 if roh.search(zeile):
                     treffer.append(f"{pfad.relative_to(ROOT)}:{nr}")
     assert treffer == []
+
+
+def test_kein_rohes_connect_ausserhalb_von_utils_voice():
+    """Jeder Verbindungsaufbau muss über connect_voice laufen, sonst fehlen der
+    gemerkte Channel (Move-Schutz) und die Client-Klasse fürs eigene Zuhören."""
+    roh = re.compile(r"\.connect\(")
+    treffer = []
+    for muster in ("cogs/*.py", "views/*.py", "utils/*.py"):
+        for pfad in ROOT.glob(muster):
+            if pfad.name == "voice.py" and pfad.parent.name == "utils":
+                continue
+            for nr, zeile in enumerate(pfad.read_text(encoding="utf-8").splitlines(), 1):
+                if roh.search(zeile):
+                    treffer.append(f"{pfad.relative_to(ROOT)}:{nr}")
+    assert treffer == []
