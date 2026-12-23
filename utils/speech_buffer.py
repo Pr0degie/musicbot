@@ -70,16 +70,6 @@ class SpeakerBuffers:
                     fertig.append((user_id, bytes(daten)))
         return fertig
 
-    def bytes_of(self, user_id: int) -> int:
-        with self._lock:
-            eintrag = self._puffer.get(user_id)
-            return len(eintrag[0]) if eintrag else 0
-
-    def drop(self, user_id: int) -> None:
-        """Sprecher hat den Channel verlassen – kein Leak über Stunden."""
-        with self._lock:
-            self._puffer.pop(user_id, None)
-
     def clear(self) -> None:
         """Nach einem Reconnect: keine Halb-Äußerung von vorher weiterschleppen."""
         with self._lock:

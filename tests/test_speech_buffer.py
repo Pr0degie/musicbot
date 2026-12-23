@@ -94,16 +94,11 @@ def test_puffer_pro_sprecher_ist_gedeckelt(puffer):
     for i in range(40):
         puffer.add(1, paket(1000), now=i * 0.1)   # 40 s Audio in 4 s Zeit
     grenze = int(48000 * 4 * 12.0)                 # max_ms als Bytes
-    assert puffer.bytes_of(1) <= grenze
+    [(_, pcm)] = puffer.due(now=4.8)               # 0,9 s nach dem letzten Paket
+    assert len(pcm) == grenze
 
 
 # --- Aufräumen --------------------------------------------------------------
-
-def test_drop_entfernt_einen_sprecher(puffer):
-    puffer.add(1, paket(1000), now=0.0)
-    puffer.drop(1)
-    assert puffer.due(now=1.0) == []
-
 
 def test_clear_entfernt_alles(puffer):
     """Nach einem Reconnect darf keine Halb-Äußerung von vorher übrig sein."""
