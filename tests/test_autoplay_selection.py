@@ -312,7 +312,8 @@ def test_prefetch_downloads_and_caches_full_info(monkeypatch, tmp_path):
 
     result = run_prefetch(dl)
 
-    assert dl.ydl.downloaded == [(chosen["url"], True)]
+    # erst die Metadaten (streams_only-Prüfung), dann der Download
+    assert dl.ydl.downloaded == [(chosen["url"], False), (chosen["url"], True)]
     assert dl._url_cache[chosen["url"]]["title"] == "Full"
     assert result == (chosen["url"], "A")
 

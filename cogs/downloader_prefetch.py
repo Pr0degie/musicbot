@@ -209,6 +209,13 @@ class PrefetchMixin:
             # resolve_track() würden sonst fehlschlagen. Ohne eigenes Timeout: der
             # Thread ließe sich ohnehin nicht abbrechen, yt_dlps socket_timeout
             # begrenzt hängende Verbindungen.
+            # Vorher die Metadaten: ein langes Video oder ein Livestream wird nur
+            # gestreamt. Der Download wäre umsonst und hielte den Lock (beim
+            # Livestream endlos); eingereiht wird der Song trotzdem.
+            info = self._usable_cached_info(url) or await self._fetch_info(url)
+            if streams_only(info):
+                logger.info(f"[Autoplay Prefetch] Kein Download – {title} wird gestreamt")
+                return
             async with self._download_lock():
                 full_info = await asyncio.to_thread(self.ydl.extract_info, url, download=True)
             if full_info:

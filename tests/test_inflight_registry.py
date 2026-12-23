@@ -13,6 +13,8 @@ asyncio-Tasks und gemockten ydl-Instanzen, Callcounts als Doppel-Nachweis):
 import asyncio
 from pathlib import Path
 
+import pytest
+
 import cogs.downloader_cleanup as dlmod
 from cogs.downloader import PROGRESSIVE_MIN_BYTES, Downloader
 
@@ -450,5 +452,31 @@ def test_cancel_des_wartenden_bleibt_ein_cancel_und_trifft_den_download_nicht(tm
         assert not fremd.done(), "shield: der fremde Download läuft weiter"
         fremd.cancel()
         await asyncio.gather(fremd, return_exceptions=True)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("extra", [{"duration": 3 * 3600}, {"duration": None, "is_live": True}])
+def test_autoplay_prefetch_laedt_nichts_was_nur_gestreamt_wird(tmp_path, extra):
+    """Langes Video oder Livestream (streams_only): die Datei würde nie
+    gespielt, der Download hielte den Lock – beim Livestream für immer.
+    Der Song kommt trotzdem in die Queue und wird später gestreamt."""
+    dl = make_dl(short_info(**extra), tmp_path / "song.webm")
+    dl._url_cache = {}                       # Metadaten müssen erst geholt werden
+    dl.autoplay_ydl = OneHitYdl()
+    calls = []
+
+    def extract(url, download=False):
+        calls.append(download)
+        return short_info(**extra)
+
+    dl.ydl.extract_info = extract
+
+    async def run():
+        result = await dl.prefetch_autoplay("https://www.youtube.com/watch?v=bbbbbbbbbbb", "Referenz", [])
+        assert result == (URL, "Kurz")
+        assert calls == [False], "nur Metadaten, kein Download"
+        assert dl.inflight_download(URL) is None
+        assert not dl._download_lock().locked()
 
     asyncio.run(run())
