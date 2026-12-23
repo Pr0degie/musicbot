@@ -358,13 +358,24 @@ class VoiceListen(commands.Cog):
             return
         await self.handle_text(text, user_id=user_id, source="eigen")
 
+    def _eigener_umzug(self, member, before, after) -> bool:
+        """Ist der Musikbot selbst umgezogen (!j, verschoben)? Dann ändert sich,
+        ob der DM-Bot im Channel sitzt, ohne dass von ihm ein Event kommt.
+        Ein Beitritt in den Channel des DM-Bots zählt mit; ein anderer Beitritt
+        oder ein Abgang schaltet das eigene Zuhören nicht von selbst ein."""
+        if member.id != getattr(getattr(self.bot, "user", None), "id", None):
+            return False
+        if after.channel is None or before.channel == after.channel:
+            return False
+        return before.channel is not None or self._bridge_present()
+
     @commands.Cog.listener()
     async def on_voice_state_update(self, member, before, after):
-        """Beobachtet den DM-Bot. Der Listener im Music-Cog steigt bei Bots
-        sofort aus, deshalb hier ein eigener."""
+        """Beobachtet den DM-Bot und die eigenen Channel-Wechsel. Der Listener
+        im Music-Cog steigt bei Bots sofort aus, deshalb hier ein eigener."""
         if not self.enabled or not config.DM_BOT_USER_ID:
             return
-        if member.id != config.DM_BOT_USER_ID:
+        if member.id != config.DM_BOT_USER_ID and not self._eigener_umzug(member, before, after):
             return
         if self._reeval_task and not self._reeval_task.done():
             self._reeval_task.cancel()

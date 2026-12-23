@@ -267,3 +267,50 @@ def test_bei_gesetzter_id_wird_nicht_mehr_gemeldet(monkeypatch):
     cog.bot.user = FakeMember(42, "MusikBot", bot=True)
 
     assert cog._fremde_bots() == []
+
+
+# --- Der Musikbot selbst wechselt den Channel -------------------------------
+
+EIGENE_ID = 42
+
+
+def _eigener_wechsel(cog, vorher, nachher):
+    """Feuert das Voice-Event des Musikbots und wartet die Auswertung ab."""
+    async def szenario():
+        echt = cog._reevaluate
+        cog._reevaluate = lambda: echt(grace=0.01)
+        cog.bot.user = FakeMember(EIGENE_ID, "MusikBot", bot=True)
+        await cog.on_voice_state_update(
+            cog.bot.user, types.SimpleNamespace(channel=vorher), types.SimpleNamespace(channel=nachher))
+        if cog._reeval_task:
+            await cog._reeval_task
+
+    run(szenario())
+
+
+def test_eigener_wechsel_zum_dm_bot_beendet_das_eigene_zuhoeren(cog_mit_protokoll):
+    """!j in den Channel des DM-Bots: dessen Voice-Zustand ändert sich nicht,
+    es kommt also kein Event von ihm. Sonst liefe jeder Satz doppelt."""
+    cog = cog_mit_protokoll
+    cog._own_listening = True
+    vorher = cog.bot.voice_clients[0].channel
+    nachher = types.SimpleNamespace(members=[FakeMember(DM_BOT_ID, "DMBot", bot=True)], name="Runde")
+    cog.bot.voice_clients[0].channel = nachher
+
+    _eigener_wechsel(cog, vorher, nachher)
+    assert cog.protokoll == ["stop(release_model=True)"]
+
+
+def test_eigener_wechsel_weg_vom_dm_bot_schaltet_das_zuhoeren_wieder_ein(cog_mit_protokoll):
+    cog = cog_mit_protokoll
+    vorher = types.SimpleNamespace(members=[FakeMember(DM_BOT_ID, "DMBot", bot=True)], name="Runde")
+    _eigener_wechsel(cog, vorher, cog.bot.voice_clients[0].channel)
+    assert cog.protokoll == ["start"]
+
+
+def test_eigenes_mute_und_erster_beitritt_loesen_nichts_aus(cog_mit_protokoll):
+    cog = cog_mit_protokoll
+    kanal = cog.bot.voice_clients[0].channel
+    _eigener_wechsel(cog, kanal, kanal)
+    _eigener_wechsel(cog, None, kanal)
+    assert cog.protokoll == [] and cog._reeval_task is None
