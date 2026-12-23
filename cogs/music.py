@@ -659,6 +659,7 @@ class MusicCommands(RadioMixin, StatsMixin, QueuePersistenceMixin, FavoritesMixi
             # Edge-Case: Bot im Kanal, Queue nicht leer, aber nichts läuft.
             # Kann passieren wenn der Bot disconnected und reconnectet wurde.
             logger.info("[Auto-Start] Queue nicht leer, starte nächsten Song.")
+            self._claim_start()
             await self.play_next(ctx)
         else:
             await ctx.send(t("error.no_song_to_resume"))

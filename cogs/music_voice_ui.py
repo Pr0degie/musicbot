@@ -156,9 +156,11 @@ class VoiceLifecycleMixin:
         if self._stuck_ticks >= 2:
             self._stuck_ticks = 0
             logger.info("[Voice] Wiedergabe nach Reconnect hängen geblieben – setze fort.")
+            self._claim_start()
             try:
                 await self.play_next(ctx)
             except Exception as e:
+                self.is_playing = vc.is_playing()   # sonst griffe der Watchdog nie wieder
                 logger.warning(f"[Voice] Watchdog-Restart fehlgeschlagen: {e}")
 
     @_voice_watchdog.before_loop

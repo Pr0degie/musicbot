@@ -239,6 +239,14 @@ class PlaybackMixin(TrackEndMixin, PrefetchMixin, EnqueueMixin):
             await self._skip_broken_track(ctx, url, title, stderr_buf, "error.track_error", "Exception")
             return
 
+    def _claim_start(self):
+        """Setzt is_playing vor einem play_next-Start außerhalb der Wiedergabe-
+        kette, damit ein !p während des Auflösens nur einreiht statt ein zweites
+        play_next zu starten. Nicht, wenn play_next gleich wieder aussteigt –
+        das Flag bliebe sonst stehen, ohne dass etwas läuft."""
+        if self._advance_block_reason() is None:
+            self.is_playing = True
+
     def _advance_block_reason(self) -> str | None:
         """Grund, warum play_next gerade keinen Track starten darf, sonst None."""
         if self.is_radio:
