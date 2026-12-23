@@ -77,6 +77,6 @@ def test_parse_user_id(roh, erwartet):
 
 def test_weckwoerter_haben_die_gemeinsamen_defaults():
     """Muss mit der Liste des DM-Bots uebereinstimmen - driften sie, reagiert
-    der Bot einfach nicht mehr und niemand weiss warum. Die lokale .env setzt
-    VOICE_WAKE_WORDS nicht, hier gilt also der Default."""
-    assert config.VOICE_WAKE_WORDS == WAKE_DEFAULTS
+    der Bot einfach nicht mehr und niemand weiss warum. Geprueft wird der
+    Default, nicht config.VOICE_WAKE_WORDS: das kommt aus der lokalen .env."""
+    assert WAKE_DEFAULTS == ("yo bot", "jo bot", "yobot", "ey bot", "hey bot")

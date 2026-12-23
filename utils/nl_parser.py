@@ -148,6 +148,23 @@ def _clean_song_query(q: str):
     return q if len(q) >= 2 else None
 
 
+# "spiel <Titel>": Titel enthalten oft Steuerwörter ("Don't Stop Me Now", "All
+# About That Bass"). Ein Steuerbefehl ist so ein Satz nur, wenn neben dem
+# Treffer bloß diese Wörter übrig bleiben ("spiel das nochmal", "spiel weiter").
+_STARTS_WITH_SPIEL = re.compile(r"^spiel(?:e|t)?\b", re.IGNORECASE)
+_NO_TITLE_WORDS = frozenset(
+    "spiel spiele spielt mal doch bitte mir uns jetzt kurz noch einfach so das den die der dem "
+    "ein eine einen lied song track titel nummer musik mit auf an ab rein".split())
+
+
+def _is_song_title(rest: str, match) -> bool:
+    """Gehört der Steuerwort-Treffer zu einem Songtitel hinter "spiel"?"""
+    if not _STARTS_WITH_SPIEL.match(rest):
+        return False
+    leftover = (rest[:match.start()] + " " + rest[match.end():]).lower().split()
+    return any(word not in _NO_TITLE_WORDS for word in leftover)
+
+
 def parse_utterance(text: str, wake_re=None):
     """Zerlegt eine Äußerung in (weckwort_gefunden, VoiceIntent | None).
 
@@ -163,11 +180,12 @@ def parse_utterance(text: str, wake_re=None):
         return (True, None)
 
     for command, pattern in INTENT_RULES:
-        if pattern.search(rest):
+        hit = pattern.search(rest)
+        if hit and not _is_song_title(rest, hit):
             return (True, VoiceIntent(command))
 
     eq = _EQ_RE.search(rest)
-    if eq:
+    if eq and not _is_song_title(rest, eq):
         return (True, VoiceIntent("eq", EQ_WORDS[eq.group("w").lower()]))
 
     m = _PLAY_RE.search(rest)

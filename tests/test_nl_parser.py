@@ -118,6 +118,23 @@ def test_songtitel_wird_aus_dem_satz_geschnitten(satz, titel, wake):
     assert intent == VoiceIntent("p", titel)
 
 
+@pytest.mark.parametrize("titel", [
+    "Don't Stop Me Now", "All About That Bass", "Random Access Memories", "Nightcore Mix 2020",
+    "Stop von Spice Girls",
+])
+def test_steuerwort_im_songtitel_ist_kein_befehl(titel, wake):
+    assert parse_utterance(f"Yo Bot, spiel mal {titel}.", wake) == (True, VoiceIntent("p", titel))
+
+
+@pytest.mark.parametrize("satz,command", [
+    ("Yo Bot, spiel mal das nächste Lied.", "s"),
+    ("Yo Bot, spiel mal mehr Bass.", "eq"),
+    ("Yo Bot, spiel den Song nochmal bitte.", "replay"),
+])
+def test_steuerbefehl_mit_spiel_bleibt_ein_befehl(satz, command, wake):
+    assert parse_utterance(satz, wake)[1].command == command
+
+
 def test_kuenstlersuche_was_von_x(wake):
     _, intent = parse_utterance("Yo Bot, spiel mal was von Queen.", wake)
     assert intent == VoiceIntent("p", "Queen")
