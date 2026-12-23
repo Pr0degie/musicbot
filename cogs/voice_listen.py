@@ -398,6 +398,12 @@ class VoiceListen(commands.Cog):
 
         if modus in ("off", "aus"):
             self.enabled = False
+            # Ohne das liefe das eigene Zuhören weiter: Empfänger und Modell
+            # blieben, jede Äußerung würde noch transkribiert und erst in
+            # handle_text verworfen. Ohne eigenes Zuhören ist der Aufruf ein No-Op.
+            if self._reeval_task and not self._reeval_task.done():
+                self._reeval_task.cancel()
+            await self._stop_own_listening(release_model=True)
             logger.info("[Voice-Listen] Deaktiviert.")
             await ctx.send(t("status.listen_off"))
             return

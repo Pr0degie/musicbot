@@ -149,6 +149,27 @@ def test_ohne_own_listen_flag_wird_nie_selbst_gestartet(cog_mit_protokoll, monke
     assert cog_mit_protokoll.protokoll == []
 
 
+def test_listen_off_beendet_das_eigene_zuhoeren_und_gibt_das_modell_frei(cog_mit_protokoll, monkeypatch):
+    """„Ich höre nicht mehr zu“ muss stimmen: ohne den Stopp blieben Empfänger
+    und Modell, und jede Äußerung würde weiter transkribiert."""
+    monkeypatch.setattr(config, "ADMIN_ROLE_ID", 0)
+    cog = cog_mit_protokoll
+    cog._own_listening = True
+    gesendet = []
+
+    async def send(text):
+        gesendet.append(text)
+
+    ctx = types.SimpleNamespace(bot=cog.bot, author=FakeMember(1), send=send)
+
+    run(VoiceListen.listen_cmd.callback(cog, ctx, "off"))
+
+    assert cog.enabled is False
+    assert cog.protokoll == ["stop(release_model=True)"]
+    assert cog._own_listening is False
+    assert len(gesendet) == 1
+
+
 # --- Audio-Pfad -------------------------------------------------------------
 
 def test_segment_laeuft_durch_stt_und_parser_bis_zum_befehl(monkeypatch):
