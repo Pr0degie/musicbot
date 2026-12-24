@@ -19,7 +19,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 - Auto-Leave: Bot verlässt den Voice-Channel wenn alle User weg sind oder nach 2 h Inaktivität
 - Voice-Stabilität: Reconnect-Watchdog setzt die Wiedergabe nach Discord-Abbrüchen (Code 1006) fort; nach einem Netzabbruch baut der Bot die Sprachverbindung selbst neu auf und schreibt einen Hinweis in den Chat
 - Move-Schutz (optional): nur der Owner darf den Bot verschieben oder rauswerfen, alles andere macht er rückgängig
-- Sprachsteuerung („yo bot, spiel mal …") — optional, standardmäßig aus (`VOICE_CONTROL`); eingeschaltet hört der Bot im Voice-Channel von selbst zu, Weckwort über `VOICE_WAKE_WORDS`
+- Sprachsteuerung („yo bot, spiel mal …") — optional, standardmäßig aus (`VOICE_CONTROL`, fürs eigene Zuhören zusätzlich `VOICE_OWN_LISTEN`); eingeschaltet hört der Bot im Voice-Channel von selbst zu, Weckwort über `VOICE_WAKE_WORDS`
 
 ---
 
@@ -122,7 +122,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 │   ├── voice_listen.py        # Sprachsteuerung (!listen)
 │   └── voice_sink.py          # Audio-Empfang fürs eigene Zuhören (voice_recv)
 ├── views/
-│   ├── music_controls.py      # Now-Playing-Karte + Buttons (Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop, Leeren, Favorit)
+│   ├── music_controls.py      # Now-Playing-Karte + Buttons (Zurück, Pause/Fortsetzen, Skip, Autoplay, Loop, Leeren, Favorit, Zuhören)
 │   ├── queue_view.py          # Paginierte Queue-Ansicht
 │   ├── playlist_view.py       # Playlist-Menü (!pl): Übersicht + Detailansicht mit Buttons
 │   ├── listen_view.py         # Zuhören-Knopf an der !listen-Nachricht

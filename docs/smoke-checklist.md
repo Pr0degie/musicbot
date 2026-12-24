@@ -27,7 +27,7 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] ⏭ auf den letzten Song (Autoplay aus): Karte bleibt stehen, verschwindet erst beim nächsten Song
 - [ ] `!q` → paginierte Queue (Prev/Next-Buttons); Footer-Dauersumme, fehlende Dauern als `≥ Summe (n ohne Angabe)`
 - [ ] Skip-Button funktioniert; Pause/Fortsetzen ist **ein** Button, der Beschriftung und Farbe wechselt (blau ↔ grün); Pause/Fortsetzen, Autoplay und Loop schreiben **nichts** in den Chat und zeigen kein „Interaktion fehlgeschlagen"
-- [ ] Zurück-Button rot; Autoplay-Button rot = an, Loop-Button grün = an, beide grau = aus; auch nach `!loop`/`!pause` per Befehl zieht die Karte binnen ~5 s nach
+- [ ] Zurück-Button rot; Autoplay-Button rot = an, Loop-Button grün = an, beide grau = aus; auch nach `!loop`/`!x` per Befehl zieht die Karte binnen ~5 s nach
 - [ ] ⏮ Zurück → vorheriger Song spielt, der eben laufende steht als Nächstes in der Queue; aus der Pause heraus startet genau **ein** Song
 - [ ] ⏮ mehrmals hintereinander → geht jedes Mal einen Song weiter zurück (A, B, C gespielt: ⏮ → B, ⏮ → A)
 - [ ] ⭐ sitzt rechts neben der Dauer-Zeile (keine Uploader-Zeile auf der Karte); nicht gespeichert = leerer ☆, Klick → gelber ⭐, nochmal → ☆; Button bleibt grau, ohne Chat-Meldung; `!favs` zeigt die Liste, `!favs play` reiht ein, `!favs remove 1`, `!fav` per Befehl; nach Neustart ist die Liste noch da

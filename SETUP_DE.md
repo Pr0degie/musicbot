@@ -230,7 +230,7 @@ still), baut der Bot die Sprachverbindung selbst neu auf, setzt den Song an der
 aktuellen Stelle fort und schreibt einen kurzen Hinweis in den Chat
 (`🔌 … neu verbunden`).
 
-**Sprachsteuerung** (`VOICE_CONTROL=true`): Der Bot hört zu, sobald er in einem Voice-Channel ist
+**Sprachsteuerung** (`VOICE_CONTROL=true`, fürs eigene Zuhören zusätzlich `VOICE_OWN_LISTEN=true` → Abschnitt 2): Der Bot hört zu, sobald er in einem Voice-Channel ist
 (`VOICE_AUTO_LISTEN=false` = erst nach `!listen on` oder dem 🎙️-Knopf). Er transkribiert dabei alles,
 was im Channel gesprochen wird — sag den anderen Bescheid. Sätze ohne Weckwort stehen nur bei
 `!debug on` im Wortlaut im Log. Eigenes Weckwort: `VOICE_WAKE_WORDS=wort1,wort2`.

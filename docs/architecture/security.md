@@ -20,7 +20,7 @@ in Tests) → [ADR 0004](../adr/0004-security-flags-default-altverhalten.md). Di
   Aktionen der `!q`-Ansicht und die Alternativ-Buttons der Suche (`SearchAutoplayView`). Bot nicht in Voice → kein Check.
   Einzelheiten und Randfälle → *REQUIRE_SAME_VOICE im Detail* unten.
 - **`ADMIN_ROLE_ID`** = leer (Default = kein Gating) | Rollen-ID — `!radio delete/rename`, `!pl rename/delete` und `!listen` (inline
-  `check_admin()`; die Menü-Buttons über `check_admin_interaction()`), `!reloadcookies`, `!format` (`require_admin()`) nur für diese Rolle oder den Owner.
+  `check_admin()`; die Menü-Buttons und der 🎙️-Knopf über `check_admin_interaction()`), `!reloadcookies`, `!format` (`require_admin()`) nur für diese Rolle oder den Owner.
 - **`!loadq`** validiert ohne Flag (nur Fehlerpfad geändert): Datei muss Liste von `[url,
   titel]`-String-Paaren sein (`_is_valid_playlist` in `music_queue_io.py`), max. `HARD_PLAYLIST_LIMIT`
   Einträge — sonst i18n-Fehlermeldung statt Traceback. Valide saveq-Dateien laden unverändert.

@@ -19,7 +19,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 - Auto-leave: bot leaves voice when all users go, or after 2 h of inactivity
 - Voice stability: reconnect watchdog recovers playback after Discord drops (code 1006); after a network outage the bot rebuilds the voice connection itself and posts a note in chat
 - Move guard (optional): only the owner may move or kick the bot, anyone else's move or kick gets undone
-- Voice control (German: "yo bot, spiel …") — optional, off by default (`VOICE_CONTROL`); once enabled the bot listens on its own in the voice channel, wake word via `VOICE_WAKE_WORDS`
+- Voice control (German: "yo bot, spiel …") — optional, off by default (`VOICE_CONTROL`, for the bot's own listening also `VOICE_OWN_LISTEN`); once enabled the bot listens on its own in the voice channel, wake word via `VOICE_WAKE_WORDS`
 
 ---
 
@@ -122,7 +122,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 │   ├── voice_listen.py        # Voice control (!listen)
 │   └── voice_sink.py          # Audio receive for own listening (voice_recv)
 ├── views/
-│   ├── music_controls.py      # Now-playing card + buttons (Back, Pause/Resume, Skip, Autoplay, Loop, Clear, Favorite)
+│   ├── music_controls.py      # Now-playing card + buttons (Back, Pause/Resume, Skip, Autoplay, Loop, Clear, Favorite, Listen)
 │   ├── queue_view.py          # Paginated queue view
 │   ├── playlist_view.py       # Playlist menu (!pl): overview + detail with buttons
 │   ├── listen_view.py         # Listen button on the !listen message

@@ -12,13 +12,13 @@ Console-Handlers: `quiet` = wesentliche Ereignisse + alle echten Probleme, `debu
 filtert dabei über den `[Tag]` am Zeilenanfang, nicht über das Handler-Level: Songwechsel, Queue und Radio
 laufen als INFO, ein Level-Filter auf WARNING würde den kompletten Normalbetrieb verschlucken. Maßgeblich sind
 `_ESSENTIAL_TAGS` (sichtbar) und `_QUIET_TAGS` (still) in `utils/logger.py`; WARNING+ passiert den Filter
-immer, auch bei stillen Tags. `tests/test_logger_mode.py` erzwingt, dass jeder im Code benutzte INFO-Tag in
+auch bei stillen Tags (einzige Ausnahme: `CryptoError`, siehe unten). `tests/test_logger_mode.py` erzwingt, dass jeder im Code benutzte INFO-Tag in
 genau einer der beiden Listen steht — sonst verschwände eine neue Meldung stillschweigend aus dem Terminal.
 `!debug on|off` (`cogs/basic.py`) schaltet zur Laufzeit via `set_console_mode()` um. Beim Start meldet
 `[Config]` (essential) die Keys aus `.env.example`, die in der eigenen `.env` fehlen und still auf Default
 laufen (`utils/env_check.py`, aufgerufen in `main.py` → `setup_hook`). **`bot.log` bekommt immer
-die volle Diagnose** — der File-Handler wird nie gefiltert. Eine Ausnahme beim Inhalt: Sätze ohne Weckwort stehen
-nur bei `!debug on` im Wortlaut darin ([sprachsteuerung.md](sprachsteuerung.md)).
+die volle Diagnose** — der File-Handler wird nie gefiltert. Zwei Ausnahmen beim Inhalt: Sätze ohne Weckwort stehen
+nur bei `!debug on` im Wortlaut darin ([sprachsteuerung.md](sprachsteuerung.md)), und `packets were lost` fehlt ganz (`_LostPacketsFilter`, unten).
 `_VoiceReconnectFilter` (attached to the `discord.voice_state` logger) downgrades the noisy code-1006
 reconnect message from ERROR to INFO and strips its traceback — discord.py auto-reconnects on idle channels
 are expected, so they're logged quietly instead of as a red stack trace (rewritten to a `[Voice] Verbindung kurz
