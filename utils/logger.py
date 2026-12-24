@@ -217,10 +217,18 @@ _console_mode = "quiet"
 
 
 class _ConsoleModeFilter(logging.Filter):
-    """quiet: WARNING+ immer, INFO nur bei wesentlichen Tags. debug: alles."""
+    """quiet: WARNING+ immer (Ausnahme CryptoError), INFO nur bei wesentlichen
+    Tags. debug: alles."""
 
     def filter(self, record):
-        if _console_mode == "debug" or record.levelno >= logging.WARNING:
+        if _console_mode == "debug":
+            return True
+        # Einzelne nicht entschlüsselbare Sprachpakete beim Zuhören: kommen in
+        # Schüben, die Musik betrifft es nicht. bot.log behält sie als Spur.
+        if (record.name == "discord.ext.voice_recv.reader"
+                and str(record.msg).startswith("CryptoError decoding")):
+            return False
+        if record.levelno >= logging.WARNING:
             return True
         m = _CAT_RE.match(record.getMessage())
         return bool(m) and m.group(1) in _ESSENTIAL_TAGS
@@ -280,6 +288,17 @@ class _VoiceReconnectFilter(logging.Filter):
 
 
 logging.getLogger("discord.voice_state").addFilter(_VoiceReconnectFilter())
+
+
+class _LostPacketsFilter(logging.Filter):
+    """Verwirft "N packets were lost being flushed in decoder-…" von voice_recv
+    komplett (Terminal und bot.log): beim Zuhören Alltag, hilft bei nichts."""
+
+    def filter(self, record):
+        return "packets were lost" not in str(record.msg)
+
+
+logging.getLogger("discord.ext.voice_recv.opus").addFilter(_LostPacketsFilter())
 # ---------------------------------------------------------------------------
 
 logger = logging.getLogger("DiscordMusicBot")

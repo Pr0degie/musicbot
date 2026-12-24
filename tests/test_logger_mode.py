@@ -63,6 +63,23 @@ def test_quiet_always_shows_problems():
         ulog.set_console_mode(before)
 
 
+def test_cryptoerror_nur_im_quiet_terminal_ausgeblendet():
+    """Nur genau diese Zeile – andere Fehler desselben Loggers bleiben sichtbar."""
+    def shows(msg):
+        return bool(ulog._console.filter(logging.LogRecord(
+            "discord.ext.voice_recv.reader", logging.ERROR, __file__, 1, msg, (), None)))
+
+    before = ulog.get_console_mode()
+    try:
+        ulog.set_console_mode("quiet")
+        assert not shows("CryptoError decoding packet data")
+        assert shows("Error unpacking packet")
+        ulog.set_console_mode("debug")
+        assert shows("CryptoError decoding packet data")
+    finally:
+        ulog.set_console_mode(before)
+
+
 def test_quiet_hides_untagged_info():
     """Ohne [Tag] ist eine INFO-Zeile nicht als wesentlich ausgewiesen."""
     before = ulog.get_console_mode()

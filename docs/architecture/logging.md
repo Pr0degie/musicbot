@@ -29,6 +29,11 @@ Voice-Reconnects sind die einzige Spur, wenn nach einem Netz-Abbruch der Ton feh
 landen im `quiet`-Terminal also nicht, nur in `bot.log` (Ausnahme: die von `_VoiceReconnectFilter`
 umgeschriebene Zeile). Die eigenen `[Gateway]`-Zeilen der Voice-Reparatur stehen in `_QUIET_TAGS` (Discord
 trennt etwa stündlich routinemäßig).
+`_LostPacketsFilter` (am Logger `discord.ext.voice_recv.opus`) verwirft die Meldung `… packets were lost being
+flushed in decoder-…` ganz, auch aus `bot.log`: Beim Zuhören ist das Alltag und hilft bei keiner Fehlersuche.
+`CryptoError decoding packet data` (`discord.ext.voice_recv.reader`, einzelne nicht entschlüsselbare Sprachpakete)
+ist die einzige ERROR-Zeile, die der Console-Filter im `quiet`-Terminal ausblendet; in `bot.log` und bei
+`!debug on` steht sie weiterhin.
 
 ## Rotation
 
