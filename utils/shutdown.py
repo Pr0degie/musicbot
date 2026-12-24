@@ -16,6 +16,7 @@ DM-Bridge-Server) und trennt danach die Voice-Clients. Danach kehrt
 
 import os
 import signal
+import sys
 import time
 
 from utils.logger import logger
@@ -54,8 +55,26 @@ def install_sigint_handler(bot):
         logger.info(f"[Shutdown] Strg+C erkannt. Nochmal innerhalb {CONFIRM_WINDOW:.0f} s drücken zum Beenden.")
         _arm_expiry(bot, expire, now)
 
+    _enable_ctrl_c()
     signal.signal(signal.SIGINT, handler)
     return handler
+
+
+def _enable_ctrl_c():
+    """Hebt ein geerbtes „Strg+C ignorieren“ auf (nur Windows).
+
+    Das Flag vererbt sich vom startenden Programm, auch über eine neue Konsole
+    hinweg. Ist es gesetzt, kommt Strg+C nie beim SIGINT-Handler an: keine
+    Rückfrage, keine Log-Zeile, das Fenster wirkt hängend.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)
+    except Exception:
+        logger.warning("[Shutdown] Strg+C ließ sich nicht freischalten.", exc_info=True)
 
 
 def _running_loop(bot):

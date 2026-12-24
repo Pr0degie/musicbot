@@ -148,7 +148,8 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   nach `bot.run()` `[Shutdown] Bot beendet.` — fehlt die Zeile, hing das Herunterfahren. Deshalb startet
   `start.bat` den Bot per `start` in einem **eigenen** Konsolenfenster: in einer Batch-Datei würde cmd.exe
   jedes Strg+C abfangen und `Terminate batch job (Y/N)?` fragen. Das Fenster startet minimiert und ohne
-  Fokus (`start /min`, bei `!restart` `_background_startupinfo()` in `cogs/basic.py`).
+  Fokus (`start /min`, bei `!restart` `_background_startupinfo()` in `cogs/basic.py`). `_enable_ctrl_c()` hebt unter
+  Windows ein vom startenden Programm geerbtes „Strg+C ignorieren“ auf — sonst kommt der Tastendruck nie an.
 - **`utils/link_play.py`** — `bare_youtube_link()`: besteht eine Nachricht im Kanal `LINK_CHANNEL_ID` (leer = `ONLINE_CHANNEL_ID`,
   0 = aus) nur aus einem YouTube-Video-Link, macht `on_message` in `main.py` daraus `!p <watch-URL>`. `&list=…` fällt weg
   (ein Mix-Link spielt nur den Song), Playlist-Links gehen weiter über `!p`. `without_mix()` macht dasselbe für Mix-Links
