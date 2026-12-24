@@ -182,7 +182,8 @@ _root.addHandler(_file)
 # ---------------------------------------------------------------------------
 # Terminal-Modi: quiet = wesentliche Ereignisse + alle echten Probleme,
 # debug = volle Diagnose.
-# Betrifft NUR den Console-Handler – bot.log (_file) bleibt immer vollständig.
+# Betrifft NUR den Console-Handler – bot.log (_file) bleibt immer vollständig
+# (einzige Ausnahme: _LostPacketsFilter unten).
 #
 # quiet filtert über den [Tag] am Zeilenanfang, nicht über das Handler-Level:
 # Songwechsel, Queue-Zustand und Radio laufen als INFO, ein Level-Filter auf

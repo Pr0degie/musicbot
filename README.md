@@ -86,7 +86,7 @@ Built with [discord.py](https://discordpy.readthedocs.io/en/stable/) and [yt_dlp
 | `!dm` | Show DM-bridge status (AI dungeon master audio output) |
 | `!reloadcookies` | Reload `cookies.txt` without restarting |
 | `!listen on\|off` | Voice control on/off, also via the 🎙️ button (requires `VOICE_CONTROL=true`) |
-| `!debug on\|off` | Terminal output: full diagnostics or essentials only (`bot.log` is always complete) |
+| `!debug on\|off` | Terminal output: full diagnostics or essentials only (`bot.log` is always complete, except for the routine `packets were lost` lines) |
 | `!restart` | Restart bot (owner only) — new (minimized) console window on Windows, in-place on Linux |
 
 ---

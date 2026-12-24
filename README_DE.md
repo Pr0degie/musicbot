@@ -86,7 +86,7 @@ Geschrieben mit [discord.py](https://discordpy.readthedocs.io/en/stable/) und [y
 | `!dm` | DM-Bridge-Status anzeigen (KI-Dungeon-Master-Audioausgabe) |
 | `!reloadcookies` | `cookies.txt` neu laden ohne Bot-Neustart |
 | `!listen on\|off` | Sprachsteuerung an/aus, auch per 🎙️-Knopf (setzt `VOICE_CONTROL=true` voraus) |
-| `!debug on\|off` | Terminal-Ausgabe: volle Diagnose oder nur das Wesentliche (`bot.log` ist immer vollständig) |
+| `!debug on\|off` | Terminal-Ausgabe: volle Diagnose oder nur das Wesentliche (`bot.log` ist immer vollständig, nur die alltäglichen `packets were lost`-Zeilen fehlen) |
 | `!restart` | Bot neu starten (nur Owner) — Windows: neues (minimiertes) Konsolenfenster, Linux: in-place |
 
 ---

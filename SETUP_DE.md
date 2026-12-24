@@ -259,7 +259,8 @@ Radiosender läuft, denn dann würden sie ihn beenden. Der Bot-Owner ist nie ein
 
 ## 7. Logs & Fehlersuche
 
-- `logs/bot.log` enthält immer die volle Diagnose, unabhängig von `LOG_MODE`/`!debug`.
+- `logs/bot.log` enthält immer die volle Diagnose, unabhängig von `LOG_MODE`/`!debug`;
+  nur die alltäglichen `packets were lost`-Zeilen vom Zuhören fehlen mit Absicht.
   Es rotiert bei jedem Start: der aktuelle Lauf steht in `logs/bot.log`, die zehn
   vorherigen bleiben als `logs/bot.log.1` (vorheriger) … `logs/bot.log.10` erhalten.
   Startfehler landen ebenfalls dort, weil sich das `start.bat`-Fenster sofort

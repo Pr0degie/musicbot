@@ -39,7 +39,7 @@ Setup → `README.md`/`install.bat`, Cookies → `SETUP.md` (je `*_DE.md`). Test
   die aktive ist (`_push_state`) → [ADR 0012](docs/adr/0012-now-playing-karte-components-v2.md), [playback.md](docs/architecture/playback.md).
 - `StaleControlsFallback`: Abgrenzung nur über den Template-Regex (BOOT_ID-Lookahead) → [ADR 0006](docs/adr/0006-stale-buttons-dynamicitem.md).
 - Neue `t()`-Keys in **beiden** `locales/*.json` (erzwingt `tests/test_i18n_keys.py`).
-- Logging: nie `logging.basicConfig()`; `logger` aus `utils.logger`; `bot.log` immer vollständig, Terminal filtert
+- Logging: nie `logging.basicConfig()`; `logger` aus `utils.logger`; `bot.log` immer vollständig (gewollte Ausnahme: `packets were lost`, `_LostPacketsFilter`), Terminal filtert
   per `[Tag]` — neuer INFO-Tag in genau eine von `_ESSENTIAL_TAGS`/`_QUIET_TAGS` → [logging.md](docs/architecture/logging.md).
 - Security-Flags defaulten auf Altverhalten, Owner immer durch → [ADR 0004](docs/adr/0004-security-flags-default-altverhalten.md).
 - Kein blockierendes I/O im Event-Loop (auch GPU: `asyncio.to_thread`), wiederkehrende Writes gedebounct → [ADR 0005](docs/adr/0005-persistenz-debouncing.md).

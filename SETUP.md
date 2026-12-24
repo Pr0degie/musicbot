@@ -253,7 +253,8 @@ would end it. The bot owner is never restricted.
 
 ## 7. Logs & Troubleshooting
 
-- `logs/bot.log` always contains the full diagnostics, regardless of `LOG_MODE`/`!debug`.
+- `logs/bot.log` always contains the full diagnostics, regardless of `LOG_MODE`/`!debug`;
+  only the routine `packets were lost` lines from listening are left out on purpose.
   It is rotated on every start: the current run is `logs/bot.log`, the previous ten
   runs are kept as `logs/bot.log.1` (previous) … `logs/bot.log.10`. Startup errors end up
   there too, since the `start.bat` window closes immediately.
