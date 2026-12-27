@@ -244,6 +244,10 @@ weil das Bot-Fenster minimiert startet. Die Nachricht geht stumm raus (keine
 Benachrichtigung). Für eigene Sprüche `data/online_messages.txt` anlegen (eine Zeile = ein
 Spruch, `#`-Zeilen sind Kommentare): bei jedem Start kommt zufällig einer davon.
 
+**Beitritt beim Start** (`AUTO_JOIN_OWNER=true`, standardmäßig aus): Nach jedem Start (auch nach
+`!restart`) kommt der Bot in den Voice-Channel, in dem der Bot-Owner gerade sitzt. Sitzt du in
+keinem, bleibt er draußen, bis `!j` oder `!p` kommt.
+
 **Move-Schutz** (`MOVE_GUARD=true`, standardmäßig aus): Nur der Bot-Owner darf den Bot in
 einen anderen Voice-Channel verschieben oder rauswerfen. Zieht ihn jemand anderes weg oder
 trennt ihn, kommt er sofort zurück und spielt an der Stelle weiter; `!j` aus einem anderen

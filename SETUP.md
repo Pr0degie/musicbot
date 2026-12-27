@@ -238,6 +238,10 @@ the bot window starts minimized. The message is sent silently (no notification).
 own lines create `data/online_messages.txt` (one line = one message, `#` lines are
 comments): every start picks a random one.
 
+**Join on start** (`AUTO_JOIN_OWNER=true`, off by default): after every start (including
+`!restart`) the bot joins the voice channel the bot owner is sitting in. If you are not in
+one at that moment it stays out until `!j` or `!p`.
+
 **Move guard** (`MOVE_GUARD=true`, off by default): only the bot owner may move the bot
 to another voice channel or kick it out. If anyone else drags or disconnects it, it goes
 straight back and resumes the song where it was; `!j` from another channel and `!l` are

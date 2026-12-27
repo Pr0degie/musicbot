@@ -390,7 +390,12 @@ class VoiceListen(commands.Cog):
 
     @commands.Cog.listener()
     async def on_command(self, ctx):
+        first = self._last_command is None
         self._last_command = (ctx.message, ctx.channel)
+        # Ohne Befehl beigetreten (AUTO_JOIN_OWNER): beim Betreten fehlte die
+        # Referenz – das Einschalten jetzt nachholen.
+        if first and not self.enabled and self._voice_client() is not None:
+            await self._auto_einschalten()
 
     def _frisch_beigetreten(self, member, before, after) -> bool:
         return (member.id == getattr(getattr(self.bot, "user", None), "id", None)

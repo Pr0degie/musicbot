@@ -188,6 +188,15 @@ def test_beim_betreten_hoert_er_von_selbst_zu(setup, monkeypatch):
     assert setup.channel.sent == []
 
 
+def test_ohne_befehl_beigetreten_hoert_ab_dem_ersten_befehl_zu(setup, monkeypatch):
+    """AUTO_JOIN_OWNER: nach dem Beitritt kommt kein zweites Betreten, das einschalten könnte."""
+    monkeypatch.setattr(config, "VOICE_AUTO_LISTEN", True)
+    join(setup)
+    assert not setup.listen.enabled
+    message = command(setup)
+    assert setup.listen.enabled and setup.listen._ref_message is message
+
+
 def test_getipptes_listen_on_wird_beantwortet(setup):
     ctx = types.SimpleNamespace(bot=setup.bot, author=types.SimpleNamespace(roles=[]),
                                 message=Message(5), channel=setup.channel, send=setup.channel.send)

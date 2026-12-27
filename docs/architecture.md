@@ -160,6 +160,10 @@ Antworttexte kommen über `utils/i18n.t()` aus `locales/de.json`/`locales/en.jso
   `data/online_messages.txt` (eine Zeile = ein Spruch, per `to_thread` gelesen), ohne Datei `status.online`. Hintergrund-Task aus dem ersten
   `on_ready` in `main.py` (Reconnects lösen ihn nicht erneut aus); fehlender Kanal oder fehlende Rechte
   enden als `[INIT]`-Warnung, der Start läuft weiter.
+- **`utils/auto_join.py`** — `join_owner(bot)`: geht nach dem Start in den Voice-Channel, in dem der Bot-Owner sitzt
+  (`AUTO_JOIN_OWNER`, Default aus). Ebenfalls Hintergrund-Task aus dem ersten `on_ready`; sitzt der Owner nirgends,
+  bleibt der Bot draußen, ein gescheiterter Beitritt endet als `[Auto-Join]`-Warnung. `tools/multi_bots.py` schaltet
+  es für seine Instanzen ab.
 - **`views/music_controls.py`** — `MusicControlView`: die Now-Playing-Karte als Components-V2-Layout
   ([ADR 0012](adr/0012-now-playing-karte-components-v2.md)) mit ❌ oben rechts (= `!clear`) und der Zeile
   Zurück / Pause-Fortsetzen (ein Umschalt-Button) / Skip / Autoplay / Loop, darunter 🎙️ Zuhören (nur mit `VOICE_CONTROL`), ⭐ rechts neben der Dauer-Zeile (Favorit: ☆ = nicht drin, ⭐ = drin, Button immer grau); Buttons spiegeln den Zustand

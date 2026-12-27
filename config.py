@@ -106,6 +106,10 @@ ADMIN_ROLE_ID = _parse_role_id(os.getenv("ADMIN_ROLE_ID", ""))
 # „bin online“ (utils/online_notice.py). 0/leer (Default) = keine Nachricht.
 ONLINE_CHANNEL_ID = _parse_role_id(os.getenv("ONLINE_CHANNEL_ID", ""))
 
+# Nach dem Start in den Voice-Channel gehen, in dem der Bot-Owner gerade sitzt
+# (utils/auto_join.py). false (Default) = er wartet auf !j oder !p.
+AUTO_JOIN_OWNER = _parse_bool(os.getenv("AUTO_JOIN_OWNER", "false"))
+
 # In diesem Kanal spielt ein nackter YouTube-Link ohne !p (utils/link_play.py).
 # Leer (Default) = der Kanal aus ONLINE_CHANNEL_ID, 0 = aus.
 LINK_CHANNEL_ID = _parse_role_id(os.getenv("LINK_CHANNEL_ID") or ONLINE_CHANNEL_ID)

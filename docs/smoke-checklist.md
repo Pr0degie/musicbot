@@ -113,6 +113,7 @@ Nach jedem substanziellen Prompt/Refactoring manuell durchgehen — die Tests de
 - [ ] **Link ohne `!p`** (`LINK_CHANNEL_ID`, leer = `ONLINE_CHANNEL_ID`): im Bot-Channel nur einen YouTube-Link schicken → Song startet; Link mit Text daneben oder in einem anderen Kanal → nichts
 - [ ] **Mix-Link** (`!p https://www.youtube.com/watch?v=…&list=RD…`) → nur der eine Song startet; ein Link mit `list=PL…` lädt weiter die Playlist
 - [ ] **Online-Nachricht** (`ONLINE_CHANNEL_ID` gesetzt): nach `start.bat` und nach `!restart` genau eine stumme Nachricht im Kanal, `[INIT] Online-Nachricht gesendet in #…` im Log; mit `data/online_messages.txt` ein zufälliger Spruch daraus, ohne Datei der Standardtext; ein Gateway-Reconnect löst keine zweite aus
+- [ ] **Beitritt beim Start** (`AUTO_JOIN_OWNER=true`): als Owner in einem Voice-Channel sitzen, `start.bat` und `!restart` → der Bot kommt jeweils von selbst dazu, `[Auto-Join] Nach dem Start beim Owner in …` im Log; mit `VOICE_CONTROL` hört er ab dem ersten getippten Befehl zu. In keinem Channel sitzen → er bleibt draußen, `!p` holt ihn wie bisher
 
 ## Musik und DM-Bot (ADR 0016)
 

@@ -11,8 +11,9 @@ multi_bots/botN/ als Arbeitsverzeichnis: logs/bot.log und data/ (Downloads,
 Playlists, JSON-Dateien) liegen relativ dazu und kommen sich so nicht in die
 Quere (ein gemeinsamer downloads/-Ordner würde die In-Flight-Registry aushebeln, ADR 0002).
 Einstellungen kommen aus der Haupt-.env; pro Instanz überschrieben werden nur
-DISCORD_TOKEN, DM_BRIDGE_PORT (Hauptport + N, Bridge immer nur auf localhost)
-und die Sprachsteuerung (aus – zehn Sprachmodelle würden die GPU sprengen).
+DISCORD_TOKEN, DM_BRIDGE_PORT (Hauptport + N, Bridge immer nur auf localhost),
+die Sprachsteuerung (aus – zehn Sprachmodelle würden die GPU sprengen) und der
+Beitritt beim Start (AUTO_JOIN_OWNER, aus).
 
 Strg+C zweimal wirkt wie beim normalen Bot auf alle Instanzen gleichzeitig
 (sie hängen an derselben Konsole); das Skript wartet, bis alle beendet sind.
@@ -92,6 +93,7 @@ def instance_env(base_env: dict, repo_env: dict, token: str, port: int) -> dict:
     env["DM_BRIDGE_HOST"] = "127.0.0.1"
     env["VOICE_CONTROL"] = "false"
     env["VOICE_OWN_LISTEN"] = "false"
+    env["AUTO_JOIN_OWNER"] = "false"   # sonst säßen alle beim Owner
     env.pop("MUSICBOT_LOG_FILE", None)   # jede Instanz ihr eigenes bot.log
     env["PYTHONIOENCODING"] = "utf-8"
     # Relative Cookie-Pfade gelten vom Repo aus, nicht vom Instanz-Ordner.

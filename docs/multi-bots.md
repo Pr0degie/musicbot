@@ -67,6 +67,7 @@ python tools/multi_bots.py status         # in einem zweiten Terminal: wer spiel
 | Terminal-Ausgabe | Konsole | `multi_bots/botN/console.log` |
 | DM-Bridge / `/debug` | `DM_BRIDGE_PORT` (8765) | 8765 + N, immer nur localhost |
 | Sprachsteuerung | laut `.env` | aus |
+| Beitritt beim Start (`AUTO_JOIN_OWNER`) | laut `.env` | aus |
 | alles andere | `.env` | von `.env` geerbt |
 
 Die Fehlersuche funktioniert wie gewohnt, nur mit dem Pfad der Instanz:

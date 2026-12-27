@@ -10,7 +10,7 @@ from cogs.basic import BasicCommands
 from cogs.music import MusicCommands
 from cogs.dm_bridge import DMBridge
 from cogs.voice_listen import VoiceListen
-from config import LINK_CHANNEL_ID, ONLINE_CHANNEL_ID, TOKEN
+from config import AUTO_JOIN_OWNER, LINK_CHANNEL_ID, ONLINE_CHANNEL_ID, TOKEN
 from discord.ext import commands
 from utils.link_play import bare_youtube_link
 from utils.logger import logger
@@ -89,6 +89,11 @@ class MusicBot(commands.Bot):
                 from utils.online_notice import announce_online
 
                 spawn(announce_online(self, ONLINE_CHANNEL_ID), "Online-Nachricht")
+            # Nach einem Reconnect dagegen baut die Voice-Reparatur neu auf.
+            if AUTO_JOIN_OWNER:
+                from utils.auto_join import join_owner
+
+                spawn(join_owner(self), "Auto-Join")
 
 
 if _migrated:

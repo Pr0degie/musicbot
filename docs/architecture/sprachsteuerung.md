@@ -55,7 +55,8 @@ schaltet sich das eigene Zuhören aus.
 **Von selbst an** (`VOICE_AUTO_LISTEN`, Default an, wirkt nur mit `VOICE_CONTROL`): Betritt der
 Bot einen Channel, schaltet `_auto_einschalten()` das Zuhören stumm ein (der Knopf ist grün). Referenz
 und Antwortkanal liefert der letzte Befehl (`on_command`), meist das `!j`/`!p`, das den Bot geholt
-hat. Von Hand ausgeschaltet (`!listen off`, Knopf) bleibt es bis zum nächsten Bot-Start aus.
+hat. Ist der Bot ohne Befehl beigetreten (`AUTO_JOIN_OWNER`), holt der erste getippte Befehl das
+Einschalten nach. Von Hand ausgeschaltet (`!listen off`, Knopf) bleibt es bis zum nächsten Bot-Start aus.
 
 **Eigenes Zuhören** (`VOICE_OWN_LISTEN=true`, Neustart nötig): `SpeechSink`
 (`cogs/voice_sink.py`) nimmt die Pakete roh an (`wants_opus()` = True), löst die
