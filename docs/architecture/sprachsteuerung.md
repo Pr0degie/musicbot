@@ -72,7 +72,11 @@ die Lücke als Stille nach, sonst klebten die Wörter aneinander. Ein Rauschgate
 −50 dBFS (lautester 300-ms-Abschnitt) spart die GPU bei bloßem Geräusch,
 `utils/pcm.py` rechnet 48 kHz Stereo auf 16 kHz Mono float32 um (Tiefpass, dann
 jedes dritte Sample, nur numpy), und `utils/stt.py` transkribiert in
-`asyncio.to_thread`. Baut der Music-Cog die Sprachverbindung neu auf
+`asyncio.to_thread`. Als Schreibhilfe bekommt Whisper das Weckwort mit (`STT_PROMPT`) —
+nur das Weckwort, nie einen ganzen Befehl: auf unklarem Ton gibt es den Hinweis selbst
+zurück, und „Ananas, spiel mal ein Lied." startete so Songs, die niemand wollte. Besteht
+das Transkript nur aus dem Hinweis, auch mehrfach, verwirft es `stt.ist_prompt_echo()` still;
+ein allein gesprochenes Weckwort bleibt deshalb ohne Antwort. Baut der Music-Cog die Sprachverbindung neu auf
 ([Voice-Reparatur](voice-connection.md)), hängt `on_voice_rebuilt` den
 Empfänger an den neuen Client.
 

@@ -46,7 +46,9 @@ RAUSCH_SCHWELLE_DBFS = -50.0
 MAX_MESSAGE_CHARS = 2000
 
 # Whisper schreibt das Weckwort mit diesem Hinweis deutlich konsistenter.
-STT_PROMPT = f"{config.VOICE_WAKE_WORDS[0].title()}, spiel mal ein Lied."
+# Nur das Weckwort, nie ein ganzer Befehl: auf unklarem Ton gibt Whisper den
+# Hinweis selbst zurück, und der Bot würde ihn ausführen.
+STT_PROMPT = f"{config.VOICE_WAKE_WORDS[0].title()}."
 
 
 def _ignoriert(grund: str) -> dict:
@@ -371,9 +373,11 @@ class VoiceListen(commands.Cog):
             logger.warning(f"[STT] Transkription fehlgeschlagen: {type(e).__name__}: {e}")
             return
 
-        # Auf Geräusche antwortet Whisper gern mit dem Hinweistext selbst – das
-        # wäre ein Befehl, den niemand gesagt hat.
-        if not (text or "").strip() or text.strip() == STT_PROMPT:
+        if not (text or "").strip():
+            return
+        # Sonst stünde „nicht verstanden" im Chat, obwohl niemand etwas gesagt hat.
+        if stt.ist_prompt_echo(text, STT_PROMPT):
+            logger.info("[STT] Verworfen: nur das Weckwort (vermutlich Echo des Hinweistexts)")
             return
         await self.handle_text(text, user_id=user_id, source="eigen")
 

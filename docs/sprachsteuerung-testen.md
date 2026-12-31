@@ -123,6 +123,7 @@ unabhängig vom Terminal-Modus). Alternativ `!debug on` für mehr im Terminal.
 | `curl` antwortet `{"reason":"unknown_user"}` | falsche User-ID |
 | `curl` antwortet `{"reason":"dm_speaking"}` | der DM-Bot spricht gerade — kurz warten |
 | Bot reagiert auf Sprache gar nicht, **`[STT]`-Zeilen im Log vorhanden** | Audio kommt an, nur das Weckwort wird nicht erkannt → `!debug on`, noch einmal sprechen: dann steht im Log, was Whisper stattdessen verstanden hat (sonst ohne Wortlaut) |
+| `[STT] Verworfen: nur das Weckwort` im Log | Whisper hat bloß seinen Hinweistext zurückgegeben, oder du hast nur das Weckwort gesagt → Befehl im selben Satz sprechen |
 | Warnung `[STT] Empfangene Sprache nicht lesbar` | Die Entschlüsselung (DAVE) klappt nicht → der Grund steht in der Zeile; `davey`-Version in der venv prüfen ([ADR 0015](adr/0015-davey-unter-0-2-gepinnt.md)) |
 | Bot reagiert nicht, **keine `[STT]`-Zeilen** | es kommt kein Audio an → das ist der Punkt, an dem `discord-ext-voice-recv` das Problem wäre |
 | „Sprachmodell konnte nicht geladen werden" | GPU/CUDA-Problem. Notfalls `VOICE_STT_ALLOW_CPU=true` (kostet dann CPU-Leistung beim Spielen) |

@@ -3,10 +3,11 @@
 Das Modell wird übergeben, nicht gehalten: so bleibt utils/ zustandslos, und
 alles darüber ist ohne GPU und ohne installiertes faster-whisper testbar.
 
-Beide Funktionen hier blockieren und gehören ausnahmslos in `asyncio.to_thread`
+`load_model` und `transcribe` blockieren und gehören ausnahmslos in `asyncio.to_thread`
 – die Invariante "kein blockierendes I/O im Event-Loop" gilt auch für die GPU.
 """
 import os
+import re
 import sys
 
 from utils.logger import logger
@@ -81,6 +82,19 @@ def load_model(size: str, device: str = "cuda", compute_type: str = "float16",
                        f"{type(letzter).__name__}: {str(letzter)[:120]}")
 
     raise RuntimeError(f"{type(letzter).__name__}: {str(letzter)[:200]}")
+
+
+def ist_prompt_echo(text: str, prompt: str) -> bool:
+    """Hat Whisper nur den Hinweistext zurückgegeben statt etwas Gehörtem?
+
+    Auf unklarem Ton passiert das, auch mehrfach hintereinander oder ohne
+    Satzzeichen – deshalb zählen nur die Wörter, nicht die Schreibweise.
+    """
+    woerter = re.findall(r"\w+", text.lower())
+    muster = re.findall(r"\w+", prompt.lower())
+    if not woerter or not muster:
+        return False
+    return woerter == muster * (len(woerter) // len(muster))
 
 
 def transcribe(model, audio, *, language="de", initial_prompt=None) -> str:
